@@ -14,14 +14,18 @@
     "test:geography": "vitest run --project geography",
     "test:contract": "vitest run --project contract",
     "test:integration": "vitest run --project integration",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:performance": "vitest run --project performance",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "typescript": "6.0.3",
-    "vitest": "^4.0.0",
-    "@vitest/coverage-v8": "^4.0.0",
+    "vitest": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "pg": "^8.0.0",
-    "@types/pg": "^8.0.0"
+    "@types/pg": "^8.0.0",
+    "@playwright/test": "1.66.0",
+    "playwright": "1.66.0"
   }
 }
