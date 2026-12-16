@@ -9,14 +9,15 @@
     "node": ">=26.14.0"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test": "vitest run --project geography --project contract",
+    "test:coverage": "vitest run --project geography --project contract --project integration --coverage",
     "test:geography": "vitest run --project geography",
     "test:contract": "vitest run --project contract",
     "test:integration": "vitest run --project integration",
     "typecheck": "tsc --noEmit",
     "test:performance": "vitest run --project performance",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:runtime": "vitest run --project runtime"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

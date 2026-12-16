@@ -6,6 +6,7 @@ export default defineConfig({
       { test: { name: 'geography', include: ['tests/geography/**/*.test.ts'], environment: 'node' } },
       { test: { name: 'contract', include: ['tests/contract/**/*.test.ts'], environment: 'node' } },
       { test: { name: 'integration', include: ['tests/integration/**/*.test.ts'], environment: 'node', fileParallelism: false } },
+      { test: { name: 'runtime', include: ['tests/runtime/**/*.test.ts'], environment: 'node' } },
       { test: { name: 'performance', include: ['tests/performance/**/*.test.ts'], environment: 'node', fileParallelism: false, testTimeout: 3600000 } },
     ],
     coverage: {
