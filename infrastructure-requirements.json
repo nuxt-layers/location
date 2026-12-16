@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "artefact": "location",
+  "requirements": [
+    {
+      "id": "location-database",
+      "kind": "database",
+      "port": "pool",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18, pg-compatible pool; separate scoped migration/runtime roles, schema location, transactions, RLS, protected backup/recovery; no additional spatial extension",
+      "optional": false,
+      "failureBehavior": "Refuse authoritative operations; preserve committed state and reconcile receipts before recovery."
+    },
+    {
+      "id": "location-byte-storage",
+      "kind": "object-storage",
+      "port": "storage",
+      "contract": "CONTRACT.md",
+      "compatibility": "Scoped Storage service for bounded staged upload, integrity, private delivery, deletion and reconciliation; host binds object provider through Storage",
+      "optional": false,
+      "failureBehavior": "Refuse affected GIS exchange and enabled attachment operations; native database operations remain available if safe."
+    }
+  ]
+}
