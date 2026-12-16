@@ -18,7 +18,9 @@
     "test:performance": "vitest run --project performance",
     "test:browser": "playwright test",
     "test:runtime": "vitest run --project runtime",
-    "typecheck:vue": "vue-tsc --noEmit"
+    "typecheck:vue": "vue-tsc --noEmit",
+    "test:providers": "vitest run --project providers",
+    "test:consumer": "vitest run --project consumer"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
