@@ -44,3 +44,17 @@ it('A08: copy across authorised owners creates a private unverified independent 
   expect(unwrap(await s.listShares(otherContext,{id:copy.id})).items).toHaveLength(0)
  }finally{f.control.crossScopeAllowed=false}
 })
+
+it('A08/A33: expired public disclosure and expired cursor cannot be reused',async()=>{
+ const s=f.runtime.service,p=unwrap(await s.createPlace(context,makePlace(830))).value
+ const expiresAt=new Date(Date.parse(f.control.now)+1000).toISOString()
+ unwrap(await s.grantShare(context,{...command(831,p),audience:{kind:'public'},permittedFields:['name'],expiresAt}))
+ expect((await s.getPlace(anonymousContext,{id:p.id})).ok).toBe(true)
+ f.advance(1000)
+ expect((await s.getPlace(anonymousContext,{id:p.id})).ok).toBe(false)
+ await s.createPlace(context,makePlace(832));await s.createPlace(context,makePlace(833))
+ const page=unwrap(await s.listPlaces(context,{namePrefix:'Synthetic location 83',limit:1}))
+ expect(page.nextCursor).toBeDefined()
+ f.advance(15*60*1000+1)
+ expect((await s.listPlaces(context,{namePrefix:'Synthetic location 83',limit:1,cursor:page.nextCursor})).ok).toBe(false)
+})

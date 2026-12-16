@@ -120,3 +120,27 @@ it('A10: positive assessed annotation can be detached without claiming unconfirm
  expect(['detached','deletion-pending','deleted']).toContain(detached.state)
  expect((await s.redeemDelivery(context,{deliveryRef:intent.deliveryRef!})).ok).toBe(false)
 })
+
+it('A10/A11: mismatched bytes cannot become an available attachment or validated import',async()=>{
+ const p=unwrap(await s.createPlace(context,makePlace(370))).value
+ const pin=unwrap(await s.createPin(context,{requestId:id(371),placeId:p.id,kind:'annotation',visibility:'private',sensitivity:'private'})).value
+ const declared=new TextEncoder().encode('declared bytes')
+ const actual=new TextEncoder().encode('different data')
+ const admission=unwrap(await s.beginAttachment(context,{...command(372,pin),filename:'fixture.txt',mediaType:'text/plain',byteLength:declared.length,checksum:digest(declared)})).value
+ f.stageBytes(admission.stagedReceipt!,actual)
+ const result=await s.claimAttachment(context,{...command(373,admission.value),byteReceipt:admission.stagedReceipt!})
+ if(result.ok)expect(result.value.value.state).not.toBe('available')
+ expect((await s.getAttachmentIntent(context,{id:admission.value.id,intent:'download'})).ok).toBe(false)
+ const job=unwrap(await s.stageImport(context,{requestId:id(374),format:'GeoJSON',byteLength:data.length,checksum:digest(data),mapping})).value
+ f.stageBytes(job.stagedReceipt!,actual)
+ const claim=await s.claimImport(context,{...command(375,job.value),byteReceipt:job.stagedReceipt!})
+ if(claim.ok)expect(claim.value.value.custody).not.toBe('confirmed')
+ expect((await s.previewImport(context,command(376,job.value))).ok).toBe(false)
+})
+it('A13: completed or cancelled work cannot be retried as new committed work',async()=>{
+ const queued=unwrap(await s.requestExport(context,{requestId:id(380),scope:context.scope,filter:{},format:'GeoJSON',fields:['name'],crs:'EPSG:4326'})).value
+ const cancelled=unwrap(await s.cancelJob(context,command(381,queued))).value
+ const retry=await s.retryJob(context,{...command(382,cancelled),keys:['nonexistent-item']})
+ expect(retry.ok).toBe(false)
+ expect(unwrap(await s.getJob(context,{id:queued.id})).committed).toBe(0)
+})
