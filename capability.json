@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/location",
+  "version": "1.0.0-target",
+  "classification": "platform",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Location",
+      "contractVersion": "1.0.0",
+      "interfaces": [
+        "place-registry",
+        "geometry-revision",
+        "spatial-query",
+        "place-verification",
+        "place-history",
+        "location-sharing",
+        "location-pins",
+        "location-exchange",
+        "location-providers",
+        "location-source",
+        "location-projection",
+        "location-events",
+        "location-tasks",
+        "location-disposition",
+        "location-status",
+        "location-errors",
+        "location-http",
+        "location-presentation",
+        "help-resources",
+        "internationalisation-resources",
+        "geography-calculation",
+        "location-device",
+        "location-settings",
+        "location-policy-facts"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "Authentication",
+      "contractVersion": "2",
+      "optional": false,
+      "interfaces": [
+        "authentication-assertion"
+      ],
+      "purpose": "Trusted caller assurance"
+    },
+    {
+      "capability": "Identity",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "standing-query"
+      ],
+      "purpose": "Current standing and scope"
+    },
+    {
+      "capability": "Authorisation",
+      "contractVersion": "4",
+      "optional": false,
+      "interfaces": [
+        "access-decision"
+      ],
+      "purpose": "Resource and action access"
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "current-time"
+      ],
+      "purpose": "Qualified time"
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "generate-uuid"
+      ],
+      "purpose": "Owned identifiers",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe error projection",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "effective-settings",
+        "setting-declaration"
+      ],
+      "purpose": "Effective settings"
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Accountable evidence",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Diagnostics",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Durable event transport",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Durable jobs and maintenance",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Storage",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "staged-transfer",
+        "file-delivery",
+        "file-deletion",
+        "operation-status",
+        "file-placement",
+        "byte-integrity"
+      ],
+      "purpose": "GIS and attachment staging",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "FileLibrary",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "attachment-validation"
+      ],
+      "purpose": "Shared attachment validation",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "ContentSecurity",
+      "contractVersion": null,
+      "optional": false,
+      "interfaces": [
+        "assessment-request",
+        "eligibility"
+      ],
+      "purpose": "Payload assessment",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Applicable disclosure constraints",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint"
+      ],
+      "purpose": "Applicable legal constraints",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "approval-outcome"
+      ],
+      "purpose": "Required procedure evidence",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "provider-operation"
+      ],
+      "purpose": "External geographical providers",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Caching",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "cache-read",
+        "cache-write",
+        "cache-invalidation"
+      ],
+      "purpose": "Eligible query acceleration",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Selected telemetry",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Localisation",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "translation-handoff"
+      ],
+      "purpose": "Selected content translation",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "UI",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Enabled presentation",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "ThemeManager",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Enabled presentation",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Help",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "contextual-help"
+      ],
+      "purpose": "Enabled presentation",
+      "contractStatus": "unpublished"
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "content-digests"
+      ],
+      "purpose": "Canonical command, exchange and attachment content identity"
+    },
+    {
+      "capability": "Subscription",
+      "contractVersion": null,
+      "optional": true,
+      "interfaces": [
+        "entitlement-decision"
+      ],
+      "purpose": "Applicable commercial entitlement",
+      "contractStatus": "unpublished"
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./geography",
+    "./nuxt",
+    "./presentation"
+  ],
+  "ports": [
+    {
+      "port": "pool",
+      "optional": false,
+      "purpose": "Scoped pg-compatible PostgreSQL runtime connection"
+    },
+    {
+      "port": "migrationPool",
+      "optional": false,
+      "purpose": "Separately authorised owner migration connection during initialisation"
+    },
+    {
+      "port": "resolveCaller",
+      "optional": false,
+      "purpose": "Trusted shared caller resolution"
+    },
+    {
+      "port": "decide",
+      "optional": false,
+      "purpose": "Current access decision"
+    },
+    {
+      "port": "authentication",
+      "optional": false,
+      "purpose": "Current assertion and assurance"
+    },
+    {
+      "port": "identity",
+      "optional": false,
+      "purpose": "Current standing and scope"
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Qualified UTC time"
+    },
+    {
+      "port": "uuidGenerator",
+      "optional": false,
+      "purpose": "Owner-qualified UUID generation"
+    },
+    {
+      "port": "cryptographic",
+      "optional": false,
+      "purpose": "Approved content digest"
+    },
+    {
+      "port": "errorNormalisation",
+      "optional": false,
+      "purpose": "Safe source error projection"
+    },
+    {
+      "port": "configuration",
+      "optional": false,
+      "purpose": "Source-owned effective settings"
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Accountable evidence custody"
+    },
+    {
+      "port": "logging",
+      "optional": false,
+      "purpose": "Redacted diagnostic intake"
+    },
+    {
+      "port": "messageQueue",
+      "optional": false,
+      "purpose": "Committed event custody"
+    },
+    {
+      "port": "scheduler",
+      "optional": false,
+      "purpose": "Durable occurrence registration and dispatch"
+    },
+    {
+      "port": "storage",
+      "optional": false,
+      "purpose": "Scoped private byte operations and reconciliation"
+    },
+    {
+      "port": "fileLibrary",
+      "optional": false,
+      "purpose": "Shared attachment validation"
+    },
+    {
+      "port": "contentSecurity",
+      "optional": false,
+      "purpose": "Current byte assessment and eligibility"
+    },
+    {
+      "port": "policyAuthority",
+      "optional": false,
+      "purpose": "Designated independent policy and applicability evidence"
+    },
+    {
+      "port": "privacy",
+      "optional": true,
+      "purpose": "Applicable disclosure and disposition constraints"
+    },
+    {
+      "port": "legalCompliance",
+      "optional": true,
+      "purpose": "Applicable legal constraints"
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Required procedure evidence"
+    },
+    {
+      "port": "subscription",
+      "optional": true,
+      "purpose": "Applicable commercial entitlement"
+    },
+    {
+      "port": "integrations",
+      "optional": true,
+      "purpose": "Optional geographic providers"
+    },
+    {
+      "port": "caching",
+      "optional": true,
+      "purpose": "Eligible scoped cache"
+    },
+    {
+      "port": "observability",
+      "optional": true,
+      "purpose": "Redacted signals"
+    },
+    {
+      "port": "localisation",
+      "optional": true,
+      "purpose": "Authorised translation"
+    },
+    {
+      "port": "sourceOwners",
+      "optional": true,
+      "purpose": "Current independently owned resource eligibility and viewer intent"
+    }
+  ],
+  "integration": {
+    "composition": "composeLocation(bindings, options?)",
+    "lifecycle": "initialise and shutdown on the single LocationRuntime",
+    "presentation": "Optional Nuxt layer uses provideLocationRuntime on the single composed runtime, and useLocation for typed client calls; UI, Theme Manager and Help contributions required when presentation enabled",
+    "dependencyReconciliation": "Location-owned required ports are defined in CONTRACT.md; owner-published compatible contracts required before operational integration",
+    "browser": "Browser-safe pure geography and device helpers via ./geography"
+  }
+}
