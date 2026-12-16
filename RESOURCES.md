@@ -66,6 +66,8 @@ Published development contracts retrieved for Authentication, Identity, Authoris
 | theme-manager | [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/0decbacb1c8566ab4e1f9d0b784a27bf4c47115e/CONTRACT.md) — `0decbacb1c8566ab4e1f9d0b784a27bf4c47115e` |
 | cryptographic | [CONTRACT.md](https://github.com/nuxt-layers/cryptographic/blob/01a00641cb3e17c08b90f58c106798f1aeb885b0cd417119fb303675f433a495/CONTRACT.md) — `01a00641cb3e17c08b90f58c106798f1aeb885b0cd417119fb303675f433a495` |
 
+| publisher | [CONTRACT.md](https://github.com/nuxt-layers/publisher/blob/3f4c60a256a6bea9ba9836e58138efbbc69097af/CONTRACT.md) — `3f4c60a256a6bea9ba9836e58138efbbc69097af` |
+
 ## Domain specifications
 
 Normative interchange and security requirements are specified in CONTRACT.md: RFC 7946 (GeoJSON), RFC 9457 (problem details), OGC Simple Features and GeoPackage, WCAG 2.2 AA, governing ASVS and applicable data protection requirements. Optional OGC API Features when enabled. ISO geographic information standards and UK geographic identifiers guide modelling as stated in the approved conceptual design. These are architecture-derived references; external editions not independently re-verified in this preparation.

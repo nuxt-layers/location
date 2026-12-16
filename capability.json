@@ -305,6 +305,7 @@
   ],
   "publicExports": [
     ".",
+    "./geography",
     "./nuxt",
     "./presentation"
   ],
@@ -453,7 +454,8 @@
   "integration": {
     "composition": "composeLocation(bindings, options?)",
     "lifecycle": "initialise and shutdown on the single LocationRuntime",
-    "presentation": "Optional Nuxt and presentation entries require selected UI, Theme Manager and Help contributions; headless remains independent",
-    "dependencyReconciliation": "Location-owned required ports are defined in CONTRACT.md; owner-published compatible contracts required before operational integration"
+    "presentation": "Optional Nuxt layer uses provideLocationRuntime on the single composed runtime, and useLocation for typed client calls; UI, Theme Manager and Help contributions required when presentation enabled",
+    "dependencyReconciliation": "Location-owned required ports are defined in CONTRACT.md; owner-published compatible contracts required before operational integration",
+    "browser": "Browser-safe pure geography and device helpers via ./geography"
   }
 }

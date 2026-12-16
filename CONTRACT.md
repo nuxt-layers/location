@@ -17,18 +17,27 @@ It does not own personal residential or contact addresses (Profile), customer/su
 
 ## Install
 
-After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports.
+After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/geography` exports the same browser-safe pure geography and device functions and their types without loading any server module; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports.
 
 One target composition entry: `composeLocation(bindings, options?)` returns the service, lifecycle and declarative contributions. A host supplies its already composed scoped shared providers once; Location owns routes, tasks, data and adapters. Illustrative independent consumer (target exports; the host supplies a conforming binding set):
 
 ```ts
-import { composeLocation } from '@nuxt-layers/location'
-const location = await composeLocation(hostLocationBindings, { presentation: false })
-await location.initialise()
-const result = await location.service.getPlace(trustedContext, { id: placeId })
+import { composeLocation, type LocationBindings, type LocationRuntime, type TrustedContext } from '@nuxt-layers/location'
+async function compose(bindings: LocationBindings) {
+  const runtime = await composeLocation(bindings, { presentation: false, http: false })
+  const readiness = await runtime.initialise()
+  if (!readiness.ok) throw readiness.error
+  return runtime
+}
+// Ordinary consumption of the returned runtime, not composition wiring:
+async function select(location: LocationRuntime, caller: TrustedContext, placeId: string) {
+  return location.service.getPlace(caller, { id: placeId })
+}
 ```
 
-`hostLocationBindings` is the complete host-owned binding set described below, not a Location-owned global or an implied provider implementation. With optional Nuxt layer enabled, extend `@nuxt-layers/location/nuxt` and register the same composition result through its declared contribution; no second service or manual HTTP route wiring. The entire Location-specific integration, including all provider bindings and optional UI, must fit 50 lines. The three Location-specific statements plus dependency declaration represent the direct target call shape; the final integration count includes every actual binding and adapter registration. No measured integration evidence exists.
+The bindings argument is the complete host-supplied, scoped binding set defined below. Compose once at startup; retain the returned runtime and use it for all subsequent requests, rather than calling compose per request. The independent example is the direct target composition shape, not measured evidence. Count the import, function, declaration and all actual binding/registration lines towards the 50-line limit. No measured integration evidence exists.
+
+Optional Nuxt integration selects `extends: ['@nuxt-layers/location/nuxt']` and compatible UI/Theme Manager contributions in host configuration. Call the same composeLocation operation once in the host's startup composition with `{ http: true, presentation: true }` (or `presentation: false` for HTTP-only), initialise and register the returned runtime with the layer's public server auto-import `provideLocationRuntime(runtime: LocationRuntime): void`. The registration binds Location-owned routes and lifecycle to that instance; repeated registration of the same runtime is idempotent, a different instance is rejected. The layer does not create a second service, require host-written endpoints or invoke a global runtime lookup from headless code. Use composition tooling for the equivalent declarative registration. Public `useLocation()` on the Nuxt client returns the typed facade defined under Screens. No other runtime setup is required beyond the declared providers, contributions and host-owned placement/security configuration.
 
 ## Settings
 
@@ -63,7 +72,7 @@ Declare settings under location.* through Configuration. Installation establishe
 | defaultLocale | BCP 47 tag | en-GB; effective platform locale selection |
 
 Bounds also apply to geometry components, request body, parser expansion, cursor lifetime (15 minutes), redirect depth (16), and export download intent (maximum 5 minutes). Reject unknown fields and unsupported setting values; no user override of privacy/precision or permissions. Provider credentials, connection secrets and encryption keys remain with their responsible owners.
-No direct Location environment variables or secret values. Options select headless/adapter mode; effective domain settings come from Configuration. Presentation may be disabled at composition even when enabled in configuration; a host cannot widen effective permissions. HTTP adapter can be omitted independently. Route base defaults to /locations; public API base is fixed /api/location/v1. TypeScript settings names and value types are the table above; keys use location.* exactly. MiB means 1,048,576 bytes.
+No direct Location environment variables or secret values. Options select headless/adapter mode; omitted http and presentation default to false (standalone mode). The selected Nuxt adapter explicitly enables HTTP and, optionally, presentation. Presentation requires HTTP for the shipped workspace; reject presentation:true with http:false. Effective domain settings come from Configuration. Presentation may be disabled at composition even when enabled in configuration; a host cannot widen effective permissions. HTTP adapter can be omitted independently. Route base defaults to /locations; public API base is fixed /api/location/v1. TypeScript settings names and value types are the table above; keys use location.* exactly. MiB means 1,048,576 bytes.
 
 ## Host passes
 
@@ -166,7 +175,7 @@ type ConstraintAnswer =
   | {kind:'allow';evidence:EvidenceBinding;fields?:readonly PlaceField[];
       precisionMetres?:number;retainUntil?:Instant;deleteNotBefore?:Instant;hold:boolean}
 type PolicyAnswer = ConstraintAnswer & {
-  procedure?:{kind:'none'}|{kind:'required';procedureId:string;version:string}
+  procedure:{kind:'none'}|{kind:'required';procedureId:string;version:string}
 }
 interface ProcedureAnswer {
   evidence:EvidenceBinding; procedureId:string; procedureVersion:string
@@ -266,7 +275,10 @@ interface ContentSecurityPort {
   eligibility(context:ProviderContext,reference:ByteRef,assessmentRef:string):
     ProviderCall<{state:'pending'|'eligible'|'ineligible';validUntil:Instant}>
 }
-interface PolicyPort {evaluate(request:AuthorityRequest):ProviderCall<PolicyAnswer>}
+interface PolicyPort {
+  evaluate(request:AuthorityRequest):ProviderCall<PolicyAnswer>
+  verifyEvidence(request:AuthorityRequest,evidence:EvidenceBinding):ProviderCall<{verified:boolean;validUntil:Instant}>
+}
 interface PrivacyPort {
   disclosure(request:AuthorityRequest):ProviderCall<ConstraintAnswer>
   disposition(request:AuthorityRequest,instructionRef:string):ProviderCall<ConstraintAnswer>
@@ -338,7 +350,7 @@ interface LocationSourceEvent {
 declare function composeLocation(bindings:LocationBindings,options?:LocationCompositionOptions):Promise<LocationRuntime>
 ```
 
-The migration pool is passed only during authorised initialisation, separately scoped from runtime; the runtime must not retain migration privileges. The pg-compatible structural subset preserves ADR-0012: the owner opens/releases its own connections, uses parameterised queries, owns schema/migrations and manages transactions. The caller and decision port retain the common shape; the boundary qualifies caller assurance through Authentication and Identity, and maps the provider's native allow/deny into the qualified provider result without changing its decision. Only a trusted anonymous caller explicitly verified as such may use public disclosure. A null result from resolveCaller is not an authenticated principal. The typed service accepts the verified shared caller, not arbitrary JSON. No default system time, identity, policy, storage or database provider for protected operations.
+The migration pool is passed to composeLocation solely for authorised initialisation, separately scoped from runtime; the runtime must release its migration connection and discard the migration binding after initialisation, and never use it for domain operations. A new authorised lifecycle may supply it again. The pg-compatible structural subset preserves ADR-0012: the owner opens/releases its own connections, uses parameterised queries, owns schema/migrations and manages transactions. The caller and decision port retain the common shape; the boundary qualifies caller assurance through Authentication and Identity, and maps the provider's native allow/deny into the qualified provider result without changing its decision. Only a trusted anonymous caller explicitly verified as such may use public disclosure. A null result from resolveCaller is not an authenticated principal. The typed service accepts the verified shared caller, not arbitrary JSON. No default system time, identity, policy, storage or database provider for protected operations.
 
 The mandatory policyAuthority is a binding to the designated independent authority under ADR-0018, **not** a newly declared package dependency or a claim of an existing Policy export. Its evaluation must provide current, independently verified evidence including explicitly established non-applicability and procedure requirement or confirmed absence. No procedure means direct authorised execution; required procedure without valid Workflow completion refuses. Each independently applicable privacy, legal and entitlement condition must be qualified; a missing optional provider is allowed only when the designated authority establishes non-applicability for the exact operation. Deny overrides allow; fields intersect, precision ceiling uses the coarsest allowed representation, holds prohibit destruction, and stricter security/retention constraints apply. No policy evaluation or workflow state is owned by Location. Evidence references and replay IDs are verified with their owner, never accepted merely because they are present. Invalid, stale, unbound or unknown evidence refuses the affected action.
 
@@ -348,7 +360,7 @@ The Scheduler port names Location's requirements, not foreign methods. Register 
 
 The Storage port is the Location-specific required byte semantics, **not a proposed replacement for StorageService**. The host binds the actual owner-scoped `storageFor('location')` service. Location's adapter maps stage to signUpload, claim to claim/head, inspect to head, openPrivate to get, writePrivate to put and remove to remove, preserving the actual provider's scope, current decision, region, byte length and SHA-256 integrity. It retains the opaque storage key only in owner-protected records. Existing Storage's signed URL is acceptable for narrowly scoped staging uploads, not for persistent read authority. Unknown write, claim or deletion effects require a provider-supported durable operation receipt or an equivalent authoritative scoped lookup of the same immutable operation identity; lack of this guarantee disables the affected path until the Storage owner reconciles it. Never interpret missing/unknown as proof of deletion or repeat an unconfirmed write with a new identity. Scoped object allocation and actual storage contract must agree; no direct S3 calls or host workaround. File Library validates references; Content Security independently assesses exact bytes and current eligibility, including on redemption. Neither acquires Location metadata ownership.
 
-For local attachment and export downloads, Location issues a short-lived opaque **Location-mediated** delivery reference. Each redemption performs live Location permission, scope, revision, source/content eligibility and disclosure checks before opening a private stream through Storage. No raw bearer object URL is returned. External viewer intents must be redeemed at the source owner's current-authority interface; owners unable to enforce that rule are not eligible for registration. Bytes already received by an independently authorised recipient cannot be recalled. The source owner retains all content and delivery authority; Location's pin attachment and detach semantics remain separate.
+For local attachment and export downloads, Location issues a short-lived opaque **Location-mediated** delivery reference. Each redemption performs live Location permission, scope, revision, source/content eligibility and disclosure checks before opening a private stream through Storage. No raw bearer object URL is returned. The deliveryRef is a bounded opaque identifier (max 128 URL-safe characters), not an authentication credential; bind it to actor/scope, purpose, resource revision and expiry, redact it from diagnostics and require live access again. Public grants are checked in the trusted anonymous context. External viewer intents must be redeemed at the source owner's current-authority interface; owners unable to enforce that rule are not eligible for registration. Bytes already received by an independently authorised recipient cannot be recalled. The source owner retains all content and delivery authority; Location's pin attachment and detach semantics remain separate.
 
 Presentation binding is declarative: selected UI and Theme Manager public Nuxt contributions and Help's contextual resource registration are required for enabled presentation, not duplicate runtime objects in LocationBindings. Composition tooling validates compatible registrations before exposing screens; unavailable prerequisites disable presentation and report degraded status, leaving headless operation independent. Source owners are explicitly registered by artefact ID; an absent owner refuses associated pins and does not block native records. Cache, Observability and Localisation absence preserves their documented native fallback. No dependency inferred from a resource contribution alone.
 
@@ -356,7 +368,7 @@ composeLocation validates inputs and creates a single runtime without exposing r
 
 ### Provider mapping and acceptance conditions
 
-This mapping is a design-level reconciliation against the published provider contracts retrieved during preparation. It does not assert operational conformance. An owner with no usable published contract is given an explicit required Location-facing port above and a precise acceptance obligation, rather than an invented owner export. No further Location conceptual decisions are needed for these interactions.
+This mapping is a design-level reconciliation against the published provider contracts retrieved during preparation. It does not assert operational conformance. An owner with no usable published contract is given an explicit required Location-facing port above and a precise acceptance obligation, rather than an invented owner export. The Location target interaction and failure semantics are fixed by this contract; no change to the conceptual ownership model is proposed.
 
 | Owner | Existing interface and resolution |
 |---|---|
@@ -493,11 +505,11 @@ type PinFields = Placement & {kind:PinKind;source?:ResourceRef;title?:string;des
 type PinView = View<PinFields & {state:'active'|'hidden'|'detached';checkedAt:Instant;sourceEligibility:'unknown'|'eligible'|'ineligible'}>
 type AttachmentState = 'pending'|'quarantined'|'available'|'failed'|'detached'|'deletion-pending'|'deleted'
 interface ByteDeclaration {filename:string;mediaType:string;byteLength:number;checksum:string}
-type AttachmentView = View<ByteDeclaration & {pinId:UUID;state:AttachmentState;expiresAt:Instant}>
+type AttachmentView = View<ByteDeclaration & {pinId:UUID;state:AttachmentState;expiresAt:Instant;assessmentRef:string}>
 type ExchangeFormat = 'GeoJSON'|'GeoPackage'
 type JobState = 'staged'|'validated'|'queued'|'running'|'completed'|'partial'|'failed'|'cancelled'|'expired'
 interface JobItem {key:string; outcome:'valid'|'invalid'|'duplicate'|'committed'|'failed'|'cancelled'|'unknown';place?:VersionRef;error?:LocationError;retryable:boolean}
-interface JobView extends VersionRef {kind:'import'|'export'|'maintenance';state:JobState;format?:ExchangeFormat;total:number;committed:number;failed:number;remaining:number;unknown:number;deadline:Instant;expiresAt?:Instant;cancellationRequested:boolean}
+interface JobView extends VersionRef {kind:'import'|'export'|'maintenance';state:JobState;format?:ExchangeFormat;total:number;committed:number;failed:number;remaining:number;unknown:number;deadline:Instant;expiresAt?:Instant;cancellationRequested:boolean;custody?:'unclaimed'|'confirmed'|'unknown';assessmentState?:'pending'|'eligible'|'ineligible';assessmentRef?:string}
 interface Receipt {requestId:UUID;outcome:'committed'|'failed'|'unknown';recordedAt?:Instant;references:readonly VersionRef[];correlationId:string}
 interface Write<T> {value:T;receipt:Receipt}
 interface Intent {kind:'open'|'view'|'preview'|'download'|'upload';url:string;method:'GET'|'PUT';headers?:Readonly<Record<string,string>>;expiresAt:Instant;deliveryRef?:string}
@@ -513,11 +525,12 @@ interface GeometryResult {geometry:Geometry;accuracy:Accuracy}
 interface TransformResult extends GeometryResult {sourceCrs:CRS;targetCrs:CRS;transformationVersion:string;expectedAccuracyMetres?:number}
 interface CalculationResult {match:'match'|'no-match'|'indeterminate';distanceMetres?:number;boundary?:boolean;units:'metres';basis:'horizontal-geodesic'|'mathematical'}
 interface Candidate {geometry?:Geometry;address?:AddressDescriptor;source:SourceRef;accuracy:Accuracy;rights:SourceRights;observedAt?:Instant;confidence?:number}
-interface MapSource {id:string;attribution:string;crs:CRS;intent:Intent}
+interface MapSource {id:string;attribution:string;crs:CRS;source:SourceRef;rights:SourceRights;intent:Intent}
 interface PinPage extends Page<PinView> {clusters?:readonly {geometry:Geometry;count:number}[]}
 interface ImportMapping {sourceCrs:CRS;fields:Partial<Record<PlaceField,string>>;externalIdField?:string;source:SourceRef;rights:SourceRights}
 interface Preview {job:JobView;items:Page<JobItem>;valid:number;invalid:number;duplicates:number}
 interface ProjectionRow {place:PlaceView;change:'upsert'|'withdraw';sourceRevision:Revision}
+interface ProjectionExport {format:'csv'|'json';mediaType:'text/csv'|'application/json';body:Uint8Array;nextCursor?:string;coverage:Page<never>['coverage'];asOf:Instant;freshnessAt:Instant}
 interface Summary {measures:readonly {dimension:string;key:string;count:number}[];coverage:Page<never>['coverage'];freshnessAt:Instant}
 interface Status {state:'ready'|'degraded'|'unavailable'|'maintenance';components:readonly {name:string;state:Status['state'];backlog?:number}[]}
 interface LocationError {code:LocationErrorCode;correlationId:string;outcome:'no-effect'|'committed'|'partial'|'unknown';retry:'correct'|'retry'|'reconcile'|'none';parameters?:{field?:string;limit?:number;retryAfterSeconds?:number}}
@@ -589,6 +602,7 @@ interface LocationService {
   downloadExport(c:TrustedContext,i:{id:UUID}):AsyncResult<Intent>
   redeemDelivery(c:TrustedContext,i:{deliveryRef:string}):AsyncResult<{filename:string;mediaType:string;byteLength:number;body:ReadableStream<Uint8Array>}>
   getProjection(c:TrustedContext,i:PlaceFilter & {changeCursor?:string}):AsyncResult<Page<ProjectionRow>>
+  exportProjection(c:TrustedContext,i:PlaceFilter & {changeCursor?:string;format:'csv'|'json'}):AsyncResult<ProjectionExport>
   getSummary(c:TrustedContext,i:{from:Instant;to:Instant;scope:ScopeRef;dimensions:readonly ('type'|'quality'|'lifecycle'|'scope'|'age'|'exchange-outcome'|'source'|'reconciliation')[];filter?:PlaceFilter}):AsyncResult<Summary>
   getReceipt(c:TrustedContext,i:{requestId:UUID}):AsyncResult<Receipt>
   applyDisposition(c:TrustedContext,i:Command & DispositionInput):AsyncResult<Write<DispositionResult>>
@@ -605,7 +619,7 @@ declare function calculateCompass(input:{bearing:number;crs:CRS;heading?:DeviceF
 
 Geometry functions are synchronous and independent of persistence or Nuxt. Their HTTP equivalents execute with trusted read context and effective limits; stored geometry is retrieved through authorised service operations first. Service operations are asynchronous and return the discriminated result above, never a raw exception for an expected error. Cancellation before commit has no effect; cancellation after commit returns the committed receipt where disclosable. If the caller cannot establish commit certainty, use getReceipt with the same request ID. No retries of writes with a new request ID merely because the response was lost.
 
-The delivery redemption route is GET /api/location/v1/delivery/{deliveryRef}, mapped to redeemDelivery with current original read or exchange.export permission as appropriate. Return 200 with the private byte stream, content type, length and safe Content-Disposition only after live checks; otherwise normal concealed refusal. No-cache/no-store; never redirect to a persistent object URL. Headless consumers call redeemDelivery directly. The admission's stagedReceipt is the opaque reference passed back to claimAttachment/claimImport as byteReceipt after uploading the exact declared bytes. It is not itself proof of successful upload. HTTP binds path ids to i.id, query values to documented read input, and JSON body fields to the remaining typed input. Request-Id (UUID) identifies the operation; Idempotency-Key, when present, must equal it. If-Match is the quoted decimal expectedRevision; body expectedRevision is equivalent and conflicting values are invalid. Context is resolved on the server, never deserialised from request body. Successful HTTP returns the unwrapped Result.value, including receipts where defined; 204 only on confirmed deletion/detachment with receipt retrievable by request ID. Failure uses RFC 9457 with stable code, safe correlation, certainty and retry advice. GET query arrays are repeated parameters; structured filters use POST where mapped. URI values never carry raw private coordinates. For getProjection, JSON is the default page; Accept text/csv returns the same authorised bounded page as UTF-8 CSV with a header, RFC 4180 quoting and formula-injection neutralisation, explicit next cursor and freshness metadata in headers. JSON/CSV native projection is distinct from the staged GeoJSON/GeoPackage exchange.
+The delivery redemption route is GET /api/location/v1/delivery/{deliveryRef}, mapped to redeemDelivery with current original read or exchange.export permission as appropriate. Return 200 with the private byte stream, content type, length and safe Content-Disposition only after live checks; otherwise normal concealed refusal. No-cache/no-store; never redirect to a persistent object URL. Headless consumers call redeemDelivery directly. The admission's stagedReceipt is the opaque reference passed back to claimAttachment/claimImport as byteReceipt after uploading the exact declared bytes. It is not itself proof of successful upload. HTTP binds path ids to i.id, query values to documented read input, and JSON body fields to the remaining typed input. Request-Id (UUID) identifies the operation; Idempotency-Key, when present, must equal it. If-Match is the quoted decimal expectedRevision; body expectedRevision is equivalent and conflicting values are invalid. Context is resolved on the server, never deserialised from request body. Successful HTTP returns the unwrapped Result.value, including receipts where defined; 204 only on confirmed deletion/detachment with receipt retrievable by request ID. Failure uses RFC 9457 with stable code, safe correlation, certainty and retry advice. GET query arrays are repeated parameters; structured filters use POST where mapped. URI values never carry raw private coordinates. For getProjection, JSON is the default page. exportProjection returns the same authorised bounded page encoded as UTF-8 JSON or CSV, including snapshot/change cursor and freshness metadata. HTTP Accept text/csv maps to exportProjection with CSV; Accept application/json maps to getProjection and serialises the same JSON page. CSV uses a stable header (id,revision,change,name,type,quality,lifecycle,geometry,accuracy,effectiveFrom,effectiveTo,provenance), empty cells for withheld fields, JSON encoding for structured cells, RFC 4180 quoting and formula-injection neutralisation for untrusted text. Never render a withheld value in a header, metadata or body. JSON encodes the Page<ProjectionRow> shape. Explicit next cursor, coverage, as-of and freshness metadata are returned in the typed envelope and HTTP headers (Location-Next-Cursor when present, Location-Coverage, Location-As-Of, Location-Freshness-At). Use a fresh authorised snapshot; do not claim whole-register export when returning a bounded page. JSON/CSV native projection is distinct from the staged GeoJSON/GeoPackage exchange.
 
 
 ```ts
@@ -741,6 +755,7 @@ Paths are relative to **/api/location/v1**. GET uses encoded query parameters; s
 | downloadExport | POST /exports/{id}/download | exchange.export | current authorised job ID → time-limited scoped delivery intent |
 | redeemDelivery | GET /delivery/{deliveryRef} | original read or exchange.export | opaque scoped delivery reference → authorised private byte stream |
 | getProjection | GET /projection | report.read or authorised source service | filters, snapshot/change cursor → scoped source page |
+| exportProjection | GET /projection (content negotiation) | report.read or authorised source service | same filters, cursor, requested csv/json format → authorised bounded projection export |
 | getSummary | GET /summary | report.read | period, scope, dimensions → qualified measures |
 | getReceipt | GET /receipts/{requestId} | original operation | request ID → current permitted committed/unknown outcome |
 | applyDisposition | POST /disposition | disposition | qualified instruction, record IDs, preconditions → per-record outcome |
@@ -874,6 +889,18 @@ The design is accepted conceptually when every authorised journey has a discover
 Native help resources owned by Location under ADR-0011: location.overview, register, geometry-crs, accuracy-evidence, verify, history-merge, sharing-privacy, pins-attachments, spatial-search, gis-import, gis-export, mobile-map, provider-settings, jobs-recovery, errors and integration. Each matches screen/action context, audience and current permissions (public overview only where relevant; user, steward, administrator, operator, developer), en-GB initial language, versioned alongside features; safe content, no example real private coordinates. Contribute through designated Help contract and toolbar/context resolution; no separate help engine. Developer contract documents all typed/HTTP interfaces, schemas, ports, permissions, errors, event delivery, settings, supported modes, limitations, independent consumer and optional UI embedding. Headless mode still contributes resources and consumer documentation.
 
 Own location.* interface message keys for screens/navigation, fields/types/states, buttons/confirmations, validation, accuracy/provenance/units, jobs, provider states, accessibility labels, and location.error.<code> for each §3 code. Initial complete en-GB catalogue; locale negotiation/fallback through platform i18n (requested supported locale → base language → en-GB), validated message parameters (counts, safe field labels, units, durations, opaque correlation only), pluralisation, bidirectional layout and locale-aware number/date/time/unit formatting. Canonical coordinates, CRS and metres remain invariant; translate labels, not identifiers or user content silently. Multilingual authored aliases carry language tags; optional Localisation handoff for authorised descriptive content, original retained and translated provenance labelled. No translation of secrets or protected source details without authority. Help and i18n remain independent of optional GUI; actual resource files belong to implementation.
+The optional Nuxt layer exposes `provideLocationRuntime` as a server auto-import and `useLocation` as a client/server-rendering-safe composable. `useLocation()` returns the following typed HTTP facade; it serialises documented operations, obtains current server-resolved authority, and never accepts a caller object, scope assertion as authority, privileged provider or service task. It uses the same Result and LocationError types; normalises transport and cancellation failures, with unknown mutation outcome where commit cannot be established. Binary redemption and projection export return the same typed representations. No private provider data enters hydration. Geometry-only helpers remain independently available from the browser-safe geography entry.
+
+```ts
+type LocationClient = {
+  [K in keyof LocationService]: LocationService[K] extends
+    (context: TrustedContext, input: infer I) => infer R ? (input:I) => R : never
+}
+declare function useLocation(): LocationClient
+// server auto-import from the optional Nuxt layer, never a client export
+declare function provideLocationRuntime(runtime:LocationRuntime):void
+```
+
 The presentation entry provides the following reusable component contracts. All operations use the composed HTTP/client facade, current context and permissions. No raw provider or store prop.
 
 ```ts
