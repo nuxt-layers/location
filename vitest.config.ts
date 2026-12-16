@@ -1,0 +1,18 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    projects: [
+      { test: { name: 'geography', include: ['tests/geography/**/*.test.ts'], environment: 'node' } },
+      { test: { name: 'contract', include: ['tests/contract/**/*.test.ts'], environment: 'node' } },
+      { test: { name: 'integration', include: ['tests/integration/**/*.test.ts'], environment: 'node', fileParallelism: false } },
+    ],
+    coverage: {
+      provider: 'v8',
+      include: ['shared/**/*.ts', 'server/**/*.ts', 'app/**/*.{ts,vue}'],
+      thresholds: { statements: 90, lines: 90, functions: 90, branches: 85 },
+      reporter: ['text', 'json-summary', 'lcov'],
+    },
+    testTimeout: 15000,
+  },
+})
