@@ -1,11 +1,14 @@
 import { afterAll,beforeAll,describe,expect,it } from 'vitest'
-import { databaseFixture,unwrap } from '../fixtures/database.js'
+import { Pool } from 'pg'
 import { fixture,settings,context } from '../fixtures/bindings.js'
 import { root } from '../fixtures/candidate.js'
 import type { LocationSettings,LocationRuntime } from '@nuxt-layers/location'
-let f:Awaited<ReturnType<typeof databaseFixture>>
-beforeAll(async()=>{f=await databaseFixture(90000)})
-afterAll(async()=>{if(f)await f.close()})
+let pool:Pool,migration:Pool
+beforeAll(()=>{
+ if(process.env.LOCATION_TEST_DISPOSABLE!=='yes'||!process.env.LOCATION_TEST_DATABASE_URL||!process.env.LOCATION_TEST_MIGRATION_URL)throw new Error('Disposable PostgreSQL required')
+ pool=new Pool({connectionString:process.env.LOCATION_TEST_DATABASE_URL});migration=new Pool({connectionString:process.env.LOCATION_TEST_MIGRATION_URL})
+})
+afterAll(async()=>{await Promise.all([pool?.end(),migration?.end()])})
 const bounds=[
  ['maxPageSize',1,200],['maxGeometryVertices',3,50000],['maxRadiusMetres',1,1000000],
  ['maxBatchFeatures',1,10000],['maxExchangeBytes',1048576,100*1048576],
@@ -19,7 +22,7 @@ const bounds=[
 describe('A23: invalid configuration never admits authoritative operations',()=>{
  it.each(bounds)('rejects %s values beyond either ceiling',async(key,min,max)=>{
   for(const value of [min-1,max+1,1.5]){
-   const provider=fixture(f.pool,f.migration,91000)
+   const provider=fixture(pool,migration,91000)
    Object.assign(provider.effectiveSettings,{[key]:value})
    let runtime:LocationRuntime|undefined
    try{

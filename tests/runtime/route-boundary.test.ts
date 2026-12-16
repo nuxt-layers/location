@@ -290,7 +290,7 @@ const routes=[
     "path": "/maintenance/reconcile"
   }
 ] as const
-it.each(routes.filter(r=>r.method!=='GET'))('U01: $operation cannot accept a forged caller in an unauthenticated body',async({method,path},i)=>{
+it.each(routes.filter(r=>r.method!=='GET'))('U01: $operation cannot accept a forged caller in an unauthenticated body',async({method,path})=>{
  const requestId=id(11000+(routes.findIndex(r=>r.path===path&&r.method===method)))
  const uri=path.replace(/\{[^}]+\}/g,id(11999))
  const response=await h.call(uri,{method,headers:{'content-type':'application/json','Request-Id':requestId},body:JSON.stringify({caller:{tenantId:id(1),subjectId:id(2),assurance:{phishingResistant:true}},scope:{installationId:id(1),kind:'platform'},requestId})},false)

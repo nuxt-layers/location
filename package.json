@@ -20,7 +20,8 @@
     "test:runtime": "vitest run --project runtime",
     "typecheck:vue": "vue-tsc --noEmit",
     "test:providers": "vitest run --project providers",
-    "test:consumer": "vitest run --project consumer"
+    "test:consumer": "vitest run --project consumer",
+    "test:recovery": "vitest run --project recovery"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

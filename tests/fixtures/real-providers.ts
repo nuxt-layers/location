@@ -30,7 +30,7 @@ export async function waitForJob(runtime:LocationRuntime,context:TrustedContext,
   if(!result.ok)throw new Error(result.error.code)
   if(['completed','partial','failed','cancelled','expired'].includes(result.value.state))return result.value
   // Polling is confined to real external scheduling, not isolated tests.
-  await new Promise<void>(resolve=>setTimeout(resolve,250))
+  await new Promise<void>(resolve=>setTimeout(resolve,2000))
  }
  throw new Error('No terminal job state within the declared observation deadline')
 }

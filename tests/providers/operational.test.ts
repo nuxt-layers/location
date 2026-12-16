@@ -38,7 +38,7 @@ it('G3: native register and both staged exchange formats via real mandatory prov
   const end=performance.now()+600000
   let ready=claimed
   while(ready.assessmentState==='pending'&&performance.now()<end){
-   await new Promise<void>(resolve=>setTimeout(resolve,250))
+   await new Promise<void>(resolve=>setTimeout(resolve,2000))
    ready=unwrap(await s.getJob(c,{id:claimed.id}))
   }
   expect(ready.assessmentState).toBe('eligible')
