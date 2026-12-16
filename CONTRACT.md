@@ -17,7 +17,7 @@ It does not own personal residential or contact addresses (Profile), customer/su
 
 ## Install
 
-After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. No install is currently possible. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports.
+After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports.
 
 One target composition entry: `composeLocation(bindings, options?)` returns the service, lifecycle and declarative contributions. A host supplies its already composed scoped shared providers once; Location owns routes, tasks, data and adapters. Illustrative independent consumer (not executable until provider contracts and exports exist):
 
@@ -89,7 +89,7 @@ The core requires an owner-scoped durable database, IAM caller/standing/access, 
 For external pins, a source owner supplies independently verifiable current eligibility and viewer intent through its own public contract; reject pin types with no registered conforming source. Source owners consume Location references via public interface, not a reverse mandatory package dependency. Asset retains placement/custody; Facility retains layouts and safe routes; Events and Booking retain venue suitability, attendance and capacity (including approved Events EVT-09); Logistics retains route/dispatch decisions; Warehouse/Inventory retain operational bins/stock; Office uses optional place references; Publisher/Media/Gallery retain content, viewer and publication rights; Search, Marketplace and Federation use only authorised projections, not global private data. No mandatory reverse dependency on those consumers. A source event is an invalidation hint, never authority. Resolve dependency graph without private access or disguised cycles; where a provider needs Location, pass independently verifiable current evidence, not reciprocal runtime calls.
 ### Binding compatibility and reconciliation
 
-The following identifiers are required provider contracts, not invented exports. Versions identify observed contract declarations, not verified compatibility; unversioned or absent compatible contracts are marked unresolved. Authentication target 2 is distinct from implemented 1; Identity 1 and Authorisation 4 remain on their current legacy surfaces; Clock compatibility 1 (1.3 development) and Cryptographic target 1 are not operationally accepted. Storage has an unversioned legacy contract; UI and Theme Manager also lack a confirmed compatible version. Audit has an unversioned development candidate. Message Queue development 0.0.0 has not established compatible independent acceptance. No cross-provider acceptance is claimed.
+The following identifiers are required provider contracts, not invented exports. Versions identify observed contract declarations, not verified compatibility; unversioned or absent compatible contracts are marked unresolved. Authentication target 2 is distinct from implemented 1; Identity 1 and Authorisation 4 remain on their current legacy surfaces; Clock compatibility 1 (1.3 development) and Cryptographic target 1 are not operationally accepted. Storage has an unversioned legacy contract; UI and Theme Manager also lack a confirmed compatible version. Audit has an unversioned development candidate. Message Queue development 0.0.0 and Error Normalisation package 0.1.0 are package/development labels, not verified contract-version identifiers. The manifest schema has no separate unversioned-draft status; null plus unpublished denotes absence of a usable versioned contract here, not absence of the existing document. No cross-provider acceptance is claimed.
 
 | Provider | Contract version | Mode | Required conceptual interfaces |
 |---|---|---|---|
@@ -97,12 +97,12 @@ The following identifiers are required provider contracts, not invented exports.
 | Identity | 1 | Required | standing-query |
 | Authorisation | 4 | Required | access-decision |
 | Clock | 1 | Required | current-time |
-| UuidGenerator | Unresolved (no compatible version published) | Required | generate-uuid |
-| ErrorNormalisation | 0.1.0 | Required | normalise-error |
+| UUIDGenerator | Unresolved (no compatible version published) | Required | generate-uuid |
+| ErrorNormalisation | Unresolved (no compatible contract version published) | Required | normalise-error |
 | Configuration | 1 | Required | effective-settings, setting-declaration |
 | Audit | Unresolved (no compatible version published) | Required | evidence-intake |
 | Logging | Unresolved (no compatible version published) | Required | diagnostic-intake |
-| MessageQueue | 0.0.0 | Required | message-handoff |
+| MessageQueue | Unresolved (no compatible contract version published) | Required | message-handoff |
 | Scheduler | Unresolved (no compatible version published) | Required | schedule-registration, occurrence-dispatch |
 | Storage | Unresolved (no compatible version published) | Required | staged-transfer, file-delivery, file-deletion, operation-status, file-placement, byte-integrity |
 | FileLibrary | Unresolved (no compatible version published) | Required | attachment-validation |
@@ -114,7 +114,7 @@ The following identifiers are required provider contracts, not invented exports.
 | Caching | Unresolved (no compatible version published) | Conditional/optional | cache-read, cache-write, cache-invalidation |
 | Observability | Unresolved (no compatible version published) | Conditional/optional | signal-intake |
 | Localisation | Unresolved (no compatible version published) | Conditional/optional | translation-handoff |
-| Ui | Unresolved (no compatible version published) | Conditional/optional | component-library |
+| UI | Unresolved (no compatible version published) | Conditional/optional | component-library |
 | ThemeManager | Unresolved (no compatible version published) | Conditional/optional | effective-theme |
 | Help | Unresolved (no compatible version published) | Conditional/optional | contextual-help |
 | Cryptographic | 1 | Required | content-digests |
@@ -132,6 +132,7 @@ Binding keys are pool, migrationPool (authorised lifecycle only), resolveCaller,
 interface LocationCompositionOptions {presentation?:boolean;http?:boolean;routeBase?:string}
 interface LocationRuntime {
   service:LocationService
+  contributions: LocationContributions
   initialise():AsyncResult<Status>
   shutdown():AsyncResult<Status>
   relay(context:TrustedContext):AsyncResult<Receipt>
@@ -141,13 +142,54 @@ interface LocationRuntime {
 interface LocationSourceEvent {eventId:UUID;sourceCapability:string;resource:ResourceRef;scope:ScopeRef;occurredAt:Instant;kind:string;schemaVersion:number}
 ```
 
-The composeLocation input is the binding set above; its final compile-time foreign binding declarations are subject to the explicit provider reconciliation requirements. initialise validates scoped connection, schema, contract version, effective settings, provider readiness and recovery. shutdown refuses new work and checkpoints bounded outstanding attempts. Trusted tasks are not public HTTP routes; verify occurrence/source provenance, task.execute, scope, deadline and deduplication. Scope-specific expiry, quality, outbox, sources, attachments, exchange, projection and receipt reconciliation use the Scheduler public registration and dispatch surfaces; no autonomous duplicate scheduler. Consumers may implement a LocationService double without binding production providers.
+The composeLocation input is the binding set above, with pool and migrationPool supplied as scoped pg-compatible pools. The target call is composeLocation(bindings, options?): Promise<LocationRuntime>; configuration or lifecycle admission failures reject with a safe LocationError (never a raw provider exception). Its final compile-time foreign binding declarations are subject to the explicit provider reconciliation requirements. No accepted complete LocationBindings interface can be published until these foreign contract definitions are established; a mock consumer of LocationService needs no such bindings. initialise validates scoped connection, schema, contract version, effective settings, provider readiness and recovery. shutdown refuses new work and checkpoints bounded outstanding attempts. Trusted tasks are not public HTTP routes; verify occurrence/source provenance, task.execute, scope, deadline and deduplication. Scope-specific expiry, quality, outbox, sources, attachments, exchange, projection and receipt reconciliation use the Scheduler public registration and dispatch surfaces; no autonomous duplicate scheduler. Consumers may implement a LocationService double without binding production providers.
+
+### Public contributions and integration
+
+The root entry exposes the target declarations below, in addition to the service and geography types. Contribution descriptors use the governing resource-contribution envelope: resource type, source namespace location, resolved package release, declaration schema version, public resource location and access classification. Location-owned declarations are discoverable from the selected package; no private source scan or runtime plugin discovery. Settings declarations, permissions, errors, native Help and language contributions are independent of enabling presentation. Register through the designated owners; declaration or registration confers no authority.
+
+```ts
+interface LocationSettings {
+  maxPageSize:number; maxGeometryVertices:number; maxRadiusMetres:number
+  maxBatchFeatures:number; maxExchangeBytes:number; maxAttachmentBytes:number
+  maxTextLength:number; maxConcurrentJobs:number; requestRatePerPrincipal:number
+  nativeDeadlineMs:number; providerDeadlineMs:number; jobDeadlineMinutes:number
+  historyRetentionDays:number; stagingRetentionHours:number; receiptRetentionDays:number
+  deliveredOutboxDays:number; reconciliationMinutes:number; maxOutboxPending:number
+  queryCacheSeconds:number; allowedCrs:readonly CRS[]
+  geocoderAlias?:string; tileAlias?:string; ogcReadEnabled:boolean
+  presentationEnabled:boolean; attachmentEnabled:boolean
+  deviceFixMaxAgeSeconds:number; deviceFixMaxAccuracyMetres:number
+  displayUnits:'metric'|'imperial'; defaultLocale:string
+}
+type LocationPermission = `location.${'read'|'create'|'edit'|'evidence.read'|'verify'|'restrict'|'retire'|'merge'|'history.read'|'share'|'pin.manage'|'attachment.manage'|'provider.query'|'exchange.import'|'exchange.export'|'job.read'|'job.manage'|'report.read'|'disposition'|'operate'|'settings.manage'|'task.execute'}`
+type LocationEventType = `location.${'place.created'|'place.revised'|'place.verified'|'place.restricted'|'place.reinstated'|'place.retired'|'place.merged'|'place.merge-corrected'|'evidence.changed'|'relation.changed'|'share.granted'|'share.revoked'|'pin.changed'|'pin.detached'|'attachment.changed'|'exchange.completed'|'disposition.completed'}`
+interface LocationEvent {
+  eventId:UUID; eventType:LocationEventType; schemaVersion:1
+  aggregateId:UUID; aggregateRevision:Revision; scope:ScopeRef
+  occurredAt:Instant; correlationId:string; changeKind:string; redirectId?:UUID
+}
+interface LocationPolicyFacts {
+  scope:ScopeRef; action:LocationPermission; classification:string
+  sourceRights?:SourceRights; requestedPrecisionMetres?:number
+  evidenceQuality?:Quality; record?:VersionRef; purpose:string
+}
+interface LocationContributions {
+  settings:Readonly<{[K in keyof LocationSettings]-?:{key:`location.${K}`;defaultValue:LocationSettings[K];description:string}}>
+  permissions:readonly LocationPermission[]
+  errors:readonly LocationErrorCode[]
+  eventTypes:readonly LocationEventType[]
+  taskNames:readonly ('expiry'|'quality'|'outbox'|'sources'|'attachments'|'exchange'|'projection'|'receipts')[]
+}
+```
+
+LocationSettings numeric fields are integers in the settings-table units and ranges; effective values never widen installation or policy ceilings. allowedCrs is a unique set. The settings declaration exposes default, validation and scope semantics in the Settings section. LocationPolicyFacts is the Location-owned fact projection, not a Policy-provider request type or a substitute for independently verified authority. The Location event type names are fully qualified; consumers must process only supported schema versions and fetch currently authorised projections. Public resource distribution paths and foreign resource-contribution binding signatures must be reconciled with the designated owners before package acceptance; they are not fabricated here. Native resource contributions use the mandated help and internationalisation directories, not a separate help engine.
 
 ## Client and server functions
 
 ### Public TypeScript declarations
 
-All following declarations belong to the target root entry. UUIDs, UTC instants and CRS identifiers are strings validated at the boundary; opaque references are not credentials. Read projections are intentionally partial: omitted properties are not evidence of absence. A record projection always includes id, revision and effective disclosure quality; nested protected references are omitted. No private RecordMeta, database rows or provider SDK types escape. The following types and the model constraints in §2 are jointly normative.
+All following declarations belong to the target root entry. UUIDs, UTC instants and CRS identifiers are strings validated at the boundary; opaque references are not credentials. Read projections are intentionally partial: omitted properties are not evidence of absence. A record projection includes id and revision where a reference itself is disclosable, with quality included only if permitted; nested protected references are omitted. No private RecordMeta, database rows or provider SDK types escape. The following types and the model constraints in §2 are jointly normative.
 
 ```ts
 type UUID = string
@@ -324,8 +366,11 @@ HTTP binds path ids to i.id, query values to documented read input, and JSON bod
 
 
 ```ts
-type LocationErrorCode = 'Code'|'INVALID_INPUT'|'INVALID_GEOMETRY'|'UNSUPPORTED_CRS'|'ACCURACY_UNKNOWN'|'NOT_FOUND'|'UNAUTHENTICATED'|'ACCESS_DENIED'|'SCOPE_INVALID'|'REVISION_CONFLICT'|'REQUEST_CONFLICT'|'RELATION_CYCLE'|'MERGE_INVALID'|'STATE_INVALID'|'EVIDENCE_INVALID'|'EVIDENCE_STALE'|'DISCLOSURE_RESTRICTED'|'LICENCE_RESTRICTED'|'PROCEDURE_REQUIRED'|'CONSTRAINT_UNAVAILABLE'|'SOURCE_UNAVAILABLE'|'SOURCE_INELIGIBLE'|'PROVIDER_UNAVAILABLE'|'PROVIDER_TIMEOUT'|'ASSESSMENT_REQUIRED'|'ATTACHMENT_INVALID'|'IMPORT_INVALID'|'FORMAT_UNSUPPORTED'|'LIMIT_EXCEEDED'|'RATE_LIMITED'|'CURSOR_EXPIRED'|'HOLD_ACTIVE'|'JOB_CANCELLED'|'JOB_PARTIAL'|'TIME_UNAVAILABLE'|'DEPENDENCY_UNAVAILABLE'|'OUTCOME_UNKNOWN'|'INTERNAL_ERROR'
+type LocationErrorCode = 'INVALID_INPUT'|'INVALID_GEOMETRY'|'UNSUPPORTED_CRS'|'ACCURACY_UNKNOWN'|'NOT_FOUND'|'UNAUTHENTICATED'|'ACCESS_DENIED'|'SCOPE_INVALID'|'REVISION_CONFLICT'|'REQUEST_CONFLICT'|'RELATION_CYCLE'|'MERGE_INVALID'|'STATE_INVALID'|'EVIDENCE_INVALID'|'EVIDENCE_STALE'|'DISCLOSURE_RESTRICTED'|'LICENCE_RESTRICTED'|'PROCEDURE_REQUIRED'|'CONSTRAINT_UNAVAILABLE'|'SOURCE_UNAVAILABLE'|'SOURCE_INELIGIBLE'|'PROVIDER_UNAVAILABLE'|'PROVIDER_TIMEOUT'|'ASSESSMENT_REQUIRED'|'ATTACHMENT_INVALID'|'IMPORT_INVALID'|'FORMAT_UNSUPPORTED'|'LIMIT_EXCEEDED'|'RATE_LIMITED'|'CURSOR_EXPIRED'|'HOLD_ACTIVE'|'JOB_CANCELLED'|'JOB_PARTIAL'|'TIME_UNAVAILABLE'|'DEPENDENCY_UNAVAILABLE'|'OUTCOME_UNKNOWN'|'INTERNAL_ERROR'
 ```
+
+
+HTTP error mapping (conceal protected existence first): 400 INVALID_INPUT; 401 UNAUTHENTICATED; 403 ACCESS_DENIED, DISCLOSURE_RESTRICTED, LICENCE_RESTRICTED, PROCEDURE_REQUIRED or SCOPE_INVALID when safe, otherwise 404; 404 NOT_FOUND and concealed SOURCE_INELIGIBLE; 409 REVISION_CONFLICT, REQUEST_CONFLICT, STATE_INVALID, RELATION_CYCLE, MERGE_INVALID, HOLD_ACTIVE and JOB_CANCELLED; 410 CURSOR_EXPIRED where safe; 413 LIMIT_EXCEEDED; 422 INVALID_GEOMETRY, UNSUPPORTED_CRS, ACCURACY_UNKNOWN, EVIDENCE_INVALID, EVIDENCE_STALE, ATTACHMENT_INVALID, ASSESSMENT_REQUIRED, IMPORT_INVALID and FORMAT_UNSUPPORTED; 429 RATE_LIMITED; 503 CONSTRAINT_UNAVAILABLE, SOURCE_UNAVAILABLE, PROVIDER_UNAVAILABLE, TIME_UNAVAILABLE, DEPENDENCY_UNAVAILABLE and OUTCOME_UNKNOWN; 504 PROVIDER_TIMEOUT. JOB_PARTIAL is a qualified job outcome returned with the permitted job/receipt (not a falsely successful all-items result). INTERNAL_ERROR returns 500 when failure is confirmed or 503 OUTCOME_UNKNOWN when effect cannot be established. Explicitly mark retryable, correctable and reconciliation-only outcomes. No raw provider details.
 
 ### §2 — Models and behavioural guarantees
 
@@ -538,7 +583,7 @@ Map and textual coordinate entry remain usable without tiles or provider; no map
 
 #### 6.1 Workspace design and visual language
 
-Location must feel like a coherent geographical workspace, not a collection of administrative forms. Apply UX-01–12 and §2.2 of the [Presentation Standard](../../standards/presentation-standard.md), using the approved shared UI and Theme Manager semantic tokens, typography, spacing, density, radius, interaction states and accessible colour roles. The host supplies the outer shell; Location supplies a rounded, container-aware workspace with a clear title, current authorised scope, concise explanatory text, icon-led local navigation with visible selected state, and contextual actions. Use the accepted Configuration and Logging presentation patterns as guidance, not as runtime dependencies or a rigid template. Do not establish a parallel palette, hard-coded branding or separate design system.
+Location must feel like a coherent geographical workspace, not a collection of administrative forms. Apply UX-01–12 and §2.2 of the Presentation Standard (see RESOURCES.md), using the approved shared UI and Theme Manager semantic tokens, typography, spacing, density, radius, interaction states and accessible colour roles. The host supplies the outer shell; Location supplies a rounded, container-aware workspace with a clear title, current authorised scope, concise explanatory text, icon-led local navigation with visible selected state, and contextual actions. Use the accepted Configuration and Logging presentation patterns as guidance, not as runtime dependencies or a rigid template. Do not establish a parallel palette, hard-coded branding or separate design system.
 
 Prioritise the task and its content: primary action adjacent to the title, search and filters immediately above results, supplementary information visually subordinate, and destructive actions separated from routine controls. Use consistent headings, readable labels, whitespace and restrained iconography. Distinguish navigation, actionable controls, passive status badges, warnings and empty states. Use a single primary action per task stage; expose infrequent actions in a clearly labelled contextual menu, never hide mandatory actions. Display current scope and effective disclosure prominently when managing private or shared geography. Convey verified, unverified, stale, disputed, restricted and retired states through words and distinct accessible symbols, not colour alone.
 
@@ -600,6 +645,8 @@ PlacePicker and PinPicker expose no required slots. Optional default empty-state
 
 ## Headless surface
 
+No Location-owned cookies, localStorage, sessionStorage, IndexedDB or persistent device history are required. Transient drafts and device fixes remain in memory and are cleared on scope change, dismissal or expiry. Durable Location records, history, receipt/outbox and job metadata use the scoped location schema; Storage owns staged and export/attachment bytes under the specified retention and hold rules. Optional cache uses only authorised eligible data. Host handles applicable disclosure, consent, retention, protected backups and withdrawal; a factual STORAGE-REGISTER.md is required when implementation introduces or causes persistent storage. No actual store currently exists.
+
 Every operation in LocationService, including GIS exchange, explicit share, receipt and authorised pin intent, is available without optional presentation. All typed and HTTP checks are equivalent when the adapter is enabled; optional OGC is read-only. Pure geography, device helper, settings, Help and i18n contributions remain independent of GUI. Headless Node integration requires the same mandatory providers, not ephemeral state. No external map, geocoder or commercial provider is required for native register and geography. No separate GIS infrastructure or compulsory spatial extension.
 
 ### §5.2 — Lifecycle and operational guarantees
@@ -639,4 +686,4 @@ The following observable outcomes establish later implementation and acceptance,
 | LAC-12 (§2/3/5) | Authorised source projections, reporting dimensions, freshness, scoped filters and reconciliation reflect source revisions; stale coverage clearly qualified, no cross-owner private access or duplicated search/reporting; G3/G4. |
 
 
-G2 requires complete public exports, generated declarations and provider reconciliation; G3 requires independent real-provider and headless/optional adapter verification, G4 actual host composition. Preserve compatible additive changes; incompatible semantics or versions require an explicit reviewed contract revision, migration and affected-consumer acceptance. Document deprecation before removal; no formal release is implied. No tests or builds are part of this documentation change.
+G2 requires complete public exports, generated declarations and provider reconciliation; G3 requires independent real-provider and headless/optional adapter verification, G4 actual host composition. Preserve compatible additive changes; incompatible semantics or versions require an explicit reviewed contract revision, migration and affected-consumer acceptance. Document deprecation before removal; no formal release is implied. 

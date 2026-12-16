@@ -74,7 +74,7 @@
       "purpose": "Qualified time"
     },
     {
-      "capability": "UuidGenerator",
+      "capability": "UUIDGenerator",
       "contractVersion": null,
       "optional": false,
       "interfaces": [
@@ -85,12 +85,13 @@
     },
     {
       "capability": "ErrorNormalisation",
-      "contractVersion": "0.1.0",
+      "contractVersion": null,
       "optional": false,
       "interfaces": [
         "normalise-error"
       ],
-      "purpose": "Safe error projection"
+      "purpose": "Safe error projection",
+      "contractStatus": "unpublished"
     },
     {
       "capability": "Configuration",
@@ -124,12 +125,13 @@
     },
     {
       "capability": "MessageQueue",
-      "contractVersion": "0.0.0",
+      "contractVersion": null,
       "optional": false,
       "interfaces": [
         "message-handoff"
       ],
-      "purpose": "Durable event transport"
+      "purpose": "Durable event transport",
+      "contractStatus": "unpublished"
     },
     {
       "capability": "Scheduler",
@@ -252,7 +254,7 @@
       "contractStatus": "unpublished"
     },
     {
-      "capability": "Ui",
+      "capability": "UI",
       "contractVersion": null,
       "optional": true,
       "interfaces": [
