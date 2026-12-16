@@ -21,9 +21,9 @@ CREATE TABLE gpkg_contents (table_name TEXT PRIMARY KEY,data_type TEXT NOT NULL,
 CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL,column_name TEXT NOT NULL,geometry_type_name TEXT NOT NULL,srs_id INTEGER NOT NULL,z TINYINT NOT NULL,m TINYINT NOT NULL,PRIMARY KEY(table_name,column_name),FOREIGN KEY(table_name) REFERENCES gpkg_contents(table_name),FOREIGN KEY(srs_id) REFERENCES gpkg_spatial_ref_sys(srs_id));
 CREATE TABLE fixture_places (fid INTEGER PRIMARY KEY AUTOINCREMENT,geom POINT NOT NULL,name TEXT NOT NULL,type TEXT NOT NULL,source_key TEXT NOT NULL);
 INSERT INTO gpkg_spatial_ref_sys VALUES ('Undefined Cartesian',-1,'NONE',-1,'undefined','undefined'),('Undefined geographic',0,'NONE',0,'undefined','undefined');
-INSERT INTO gpkg_contents(table_name,data_type,identifier,min_x,min_y,max_x,max_y,srs_id) VALUES ('fixture_places','features','fixture_places',1,2,1,2,4326);
-INSERT INTO gpkg_geometry_columns VALUES ('fixture_places','geom','POINT',4326,0,0);`)
+`)
    db.prepare('INSERT INTO gpkg_spatial_ref_sys VALUES (?,?,?,?,?,?)').run('WGS 84',4326,'EPSG',4326,wgs84,'WGS84')
+   db.exec("INSERT INTO gpkg_contents(table_name,data_type,identifier,min_x,min_y,max_x,max_y,srs_id) VALUES ('fixture_places','features','fixture_places',1,2,1,2,4326); INSERT INTO gpkg_geometry_columns VALUES ('fixture_places','geom','POINT',4326,0,0);")
    db.prepare('INSERT INTO fixture_places(geom,name,type,source_key) VALUES (?,?,?,?)').run(pointBlob(1,2),'Independent GeoPackage fixture','site','gpkg-1')
   }finally{db.close()}
   return new Uint8Array(await readFile(path))

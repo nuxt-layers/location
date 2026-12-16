@@ -91,3 +91,44 @@ describe('A16: transient device qualification',()=>{
     expect(result.value.headingTrueDegrees).toBeUndefined()
   })
 })
+
+describe('A02/A03: CRS provenance and independent geographic vectors',()=>{
+ it('preserves WGS84 identity and explicit source/target CRS',()=>{
+  const input=point(1.71605,52.65798)
+  const transformed=api.transformGeometry(input,'EPSG:4326')
+  expect(transformed).toMatchObject({ok:true,value:{sourceCrs:'EPSG:4326',targetCrs:'EPSG:4326',geometry:{coordinates:input.coordinates}}})
+ })
+ it('converts a published Ordnance Survey reference area and preserves provenance',()=>{
+  // OS worked example easting/northing 651409.903,313177.270. Approximate
+  // WGS84 reference 1.71605 E, 52.65798 N. This broad sanity interval
+  // does not replace the accepted transformation profile's accuracy evidence.
+  const input:Geometry={kind:'Point',crs:'EPSG:27700',dimensions:2,coordinates:[651409.903,313177.270]}
+  const result=api.transformGeometry(input,'EPSG:4326')
+  if(!result.ok)throw new Error(result.error.code)
+  expect(result.value.sourceCrs).toBe('EPSG:27700')
+  expect(result.value.targetCrs).toBe('EPSG:4326')
+  expect(result.value.transformationVersion).toBeTruthy()
+  if(result.value.geometry.kind!=='Point')throw new Error('Unexpected geometry type')
+  const [longitude,latitude]=result.value.geometry.coordinates
+  expect(Math.abs(longitude-1.71605)).toBeLessThan(.005)
+  expect(Math.abs(latitude-52.65798)).toBeLessThan(.005)
+  expect(input.coordinates).toEqual([651409.903,313177.270])
+ })
+ it('rejects a known out-of-coverage projected conversion',()=>{
+  expect(api.transformGeometry(point(-120,45),'EPSG:27700').ok).toBe(false)
+ })
+ it('preserves holes, boundaries and minimum point-to-line distance',()=>{
+  const hole=[[.5,.5],[.5,1.5],[1.5,1.5],[1.5,.5],[.5,.5]] as const
+  const withHole:Geometry={...polygon,coordinates:[ring,hole]}
+  expect(api.calculateSpatial(withHole,point(1,1),'contains')).toMatchObject({ok:true,value:{match:'no-match'}})
+  const line:Geometry={kind:'LineString',crs:'EPSG:4326',dimensions:2,coordinates:[[-1,0],[1,0]]}
+  const d=api.calculateSpatial(point(0,0),line,'distance')
+  expect(d).toMatchObject({ok:true,value:{distanceMetres:0,units:'metres'}})
+ })
+ it('does not mutate geometry or accuracy inputs on hostile values',()=>{
+  const g=Object.freeze(point(181,0)),a=Object.freeze({...accuracy})
+  const before=JSON.stringify([g,a])
+  expect(api.validateGeometry(g,a).ok).toBe(false)
+  expect(JSON.stringify([g,a])).toBe(before)
+ })
+})

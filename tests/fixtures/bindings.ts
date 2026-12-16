@@ -28,6 +28,7 @@ export function fixture(pool:LocationBindings['pool'],migrationPool:LocationBind
  const validUntil=()=>new Date(Date.parse(control.now)+3600000).toISOString()
  const evidence=(r:AuthorityRequest):EvidenceBinding=>({reference:'fixture-evidence',actor:r.context.caller.subjectId,scope:r.context.scope,action:r.action,record:r.resource.id&&r.resource.revision?{id:r.resource.id,revision:r.resource.revision}:undefined,inputDigest:r.inputDigest,issuedAt:control.now,validUntil:validUntil(),authorityVersion:'fixture-1'})
  const staged=new Map<string,ByteRef>(), bytes=new Map<string,Uint8Array>()
+ const operations=new Map<string,import('@nuxt-layers/location').ByteOperation>()
  const upload=(ref:string):Intent=>({kind:'upload',url:'https://fixture.invalid/'+ref,method:'PUT',expiresAt:validUntil()})
  const bindings:LocationBindings={
   pool,migrationPool,resolveCaller:async()=>caller,
@@ -48,9 +49,9 @@ export function fixture(pool:LocationBindings['pool'],migrationPool:LocationBind
     claim:async(_c,i)=>{const ref=staged.get(i.stagedReceipt);const data=ref&&bytes.get(ref.reference);return ref&&data?ok({...ref,byteLength:data.length,checksum:createHash('sha256').update(data).digest('hex')}):unavailable},
     inspect:async(_c,r)=>{const ref=staged.get(r);return ref?ok(ref):unavailable},
     openPrivate:async(_c,r)=>{const ref=staged.get(r),data=bytes.get(r);return ref&&data?ok({metadata:ref,body:new ReadableStream({start(c){c.enqueue(data);c.close()}})}):unavailable},
-    writePrivate:async(_c,i)=>{const data=new Uint8Array(await new Response(i.body).arrayBuffer());const ref={reference:i.operationId,byteLength:data.length,checksum:i.checksum,mediaType:i.mediaType};bytes.set(ref.reference,data);staged.set(ref.reference,ref);return ok(ref)},
-    remove:async(_c,i)=>{bytes.delete(i.reference);staged.delete(i.reference);return ok({operationId:i.operationId,state:'committed'})},
-    operationStatus:async(_c,operationId)=>ok({operationId,state:'unknown'})
+    writePrivate:async(_c,i)=>{const data=new Uint8Array(await new Response(i.body).arrayBuffer());const ref={reference:i.operationId,byteLength:data.length,checksum:i.checksum,mediaType:i.mediaType};bytes.set(ref.reference,data);staged.set(ref.reference,ref);operations.set(i.operationId,{operationId:i.operationId,state:'committed',ref});return ok(ref)},
+    remove:async(_c,i)=>{bytes.delete(i.reference);staged.delete(i.reference);const operation={operationId:i.operationId,state:'committed'} as const;operations.set(i.operationId,operation);return ok(operation)},
+    operationStatus:async(_c,operationId)=>ok(operations.get(operationId)??{operationId,state:'unknown'})
   },
   fileLibrary:{validateAttachment:async()=>ok({valid:true,validationRef:'validation-fixture',validUntil:validUntil()})},
   contentSecurity:{assess:async()=>ok({assessmentRef:'assessment-fixture',state:control.assessment}),eligibility:async()=>ok({state:control.assessment,validUntil:validUntil()})},

@@ -25,7 +25,8 @@ it('U01: creates, reads and idempotently replays through the real HTTP adapter',
 it('U01: rejects conflicting transport preconditions and spoofed authority',async()=>{
  const {requestId,...fields}=makePlace(602)
  const init=json('POST',fields,requestId)
- expect((await h.call('/places',{...init,headers:{...init.headers,'Idempotency-Key':id(603)}})).status).toBe(400)
+ const conflicting=new Headers(init.headers);conflicting.set('Idempotency-Key',id(603))
+ expect((await h.call('/places',{...init,headers:conflicting})).status).toBe(400)
  expect((await h.call('/places',json('POST',{...fields,caller:{subjectId:id(1)},scope:{installationId:id(1),kind:'platform'}},requestId),false)).ok).toBe(false)
 })
 it('A02: geometry transport uses explicit axis order and rejects invalid geometry',async()=>{
