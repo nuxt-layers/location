@@ -1,12 +1,17 @@
 import { test,expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 const routes=['/locations','/locations/places','/locations/places/new','/locations/quality','/locations/map','/locations/exchange','/locations/settings','/locations/status']
-for(const width of [320,390,768,1024,1440,1920]){
- test('A31: accessible workspace at '+width+' CSS pixels',async({page})=>{
+for(const scheme of ['light','dark'] as const)for(const width of [320,390,768,1024,1440,1920]){
+ test('A31: '+scheme+' workspace at '+width+' CSS pixels',async({page})=>{
+  await page.emulateMedia({colorScheme:scheme})
   await page.setViewportSize({width,height:900})
   for(const route of routes){
    const response=await page.goto(route)
    expect(response?.ok(),route).toBe(true)
    await expect(page.getByRole('heading',{level:1}).first()).toBeVisible()
+   await expect(page.locator('main')).toHaveCount(1)
+   const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+   expect(axe.violations.filter(v=>v.impact==='serious'||v.impact==='critical'),route).toEqual([])
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route).toBe(true)
    await page.keyboard.press('Tab')
    expect(await page.evaluate(()=>document.activeElement!==document.body),route).toBe(true)

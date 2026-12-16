@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { Pool } from 'pg'
 import { root } from '../fixtures/candidate.js'
 import { fixture, context, otherScope, id } from '../fixtures/bindings.js'
@@ -18,6 +18,7 @@ beforeAll(async()=>{
   expect(unwrap(await runtime.initialise()).state).toBe('ready')
 })
 afterAll(async()=>{try{if(runtime)await runtime.shutdown()}finally{await Promise.all([db?.end(),migration?.end()])}})
+afterEach(()=>{if(f)f.advance(61000)})
 describe('A01/A04/A17: durable register',()=>{
  it('creates a private unverified place and retains its stable reference on retry',async()=>{
   const input=make(101), first=unwrap(await runtime.service.createPlace(context,input)), second=unwrap(await runtime.service.createPlace(context,input))

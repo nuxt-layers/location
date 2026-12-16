@@ -1,10 +1,11 @@
-import { afterAll,beforeAll,describe,expect,it } from 'vitest'
+import { afterAll,afterEach,beforeAll,describe,expect,it } from 'vitest'
 import { databaseFixture,unwrap,makePlace,command,point } from '../fixtures/database.js'
 import { context,id,otherScope } from '../fixtures/bindings.js'
 import type { EvidenceClaim, LocationService } from '@nuxt-layers/location'
 let f:Awaited<ReturnType<typeof databaseFixture>>, s:LocationService
 beforeAll(async()=>{f=await databaseFixture(20000);s=f.runtime.service})
 afterAll(async()=>{if(f)await f.close()})
+afterEach(()=>{if(f)f.advance(61000)})
 const create=async(n:number)=>unwrap(await s.createPlace(context,makePlace(n))).value
 const evidence:EvidenceClaim={sourceRef:{owner:'fixture',namespace:'survey'},method:'survey',claimedGeometry:point(),accuracy:{method:'measured',precision:1,horizontalMetres:1},rights:{licence:'CC0-1.0',attribution:'Synthetic fixture',restrictions:[]}}
 describe('A04 evidence and quality',()=>{

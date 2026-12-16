@@ -17,16 +17,22 @@
     "typecheck": "tsc --noEmit",
     "test:performance": "vitest run --project performance",
     "test:browser": "playwright test",
-    "test:runtime": "vitest run --project runtime"
+    "test:runtime": "vitest run --project runtime",
+    "typecheck:vue": "vue-tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
-    "pg": "^8.0.0",
-    "@types/pg": "^8.0.0",
+    "pg": "8.23.1",
+    "@types/pg": "8.23.1",
     "@playwright/test": "1.66.0",
-    "playwright": "1.66.0"
+    "playwright": "1.66.0",
+    "@axe-core/playwright": "4.13.0",
+    "nuxt": "4.7.1",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "vue-tsc": "3.3.14"
   }
 }

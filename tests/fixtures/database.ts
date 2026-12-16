@@ -1,6 +1,6 @@
 import { Pool } from 'pg'
 import { root } from './candidate.js'
-import { fixture, context, id } from './bindings.js'
+import { fixture, context, taskContext, id } from './bindings.js'
 import type { LocationRuntime, Result, PlaceCreate, Geometry, TrustedContext, TaskOccurrence } from '@nuxt-layers/location'
 
 export function unwrap<T>(result:Result<T>):T {
@@ -23,7 +23,7 @@ export async function databaseFixture(seed:number){
  const active=runtime
  return {...f,runtime:active,pool,migration,async close(){try{await active.shutdown()}finally{await Promise.all([pool.end(),migration.end()])}}}
 }
-export async function dispatch(runtime:LocationRuntime, jobId:string, n:number, c:TrustedContext=context){
- const occurrence:TaskOccurrence={id:id(n),task:'exchange',scope:c.scope,dueAt:'2026-01-01T00:00:00.000Z',deadline:'2026-01-01T00:30:00.000Z',attempt:1,authorityRef:'fixture-occurrence',jobId}
+export async function dispatch(runtime:LocationRuntime, jobId:string, n:number, c:TrustedContext=taskContext){
+ const occurrence:TaskOccurrence={id:id(n),task:'exchange',scope:c.scope,dueAt:'2026-01-01T00:00:00.000Z',deadline:'2026-01-01T02:00:00.000Z',attempt:1,authorityRef:'fixture-occurrence',jobId}
  return runtime.dispatchTask(c,occurrence)
 }

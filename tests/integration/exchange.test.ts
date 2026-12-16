@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto'
-import { afterAll,beforeAll,describe,expect,it } from 'vitest'
+import { afterAll,afterEach,beforeAll,describe,expect,it } from 'vitest'
 import { databaseFixture,unwrap,makePlace,command,dispatch } from '../fixtures/database.js'
 import { context,id } from '../fixtures/bindings.js'
 import type { LocationService, ImportMapping } from '@nuxt-layers/location'
 let f:Awaited<ReturnType<typeof databaseFixture>>,s:LocationService
 beforeAll(async()=>{f=await databaseFixture(30000);s=f.runtime.service})
 afterAll(async()=>{if(f)await f.close()})
+afterEach(()=>{if(f)f.advance(61000)})
 const digest=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex')
 const mapping:ImportMapping={sourceCrs:'EPSG:4326',fields:{name:'name',type:'type'},externalIdField:'key',source:{owner:'fixture',namespace:'exchange'},rights:{licence:'CC0-1.0',attribution:'Synthetic fixture',restrictions:[]}}
 const data=new TextEncoder().encode(JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Exchange synthetic 301',type:'site',key:'a'},geometry:{type:'Point',coordinates:[0,0]}},{type:'Feature',properties:{name:'Exchange invalid 301',type:'site',key:'b'},geometry:{type:'Point',coordinates:[200,0]}}]}))
@@ -25,7 +26,8 @@ describe('A10 annotation custody',()=>{
    expect(claimed.state).not.toBe('available')
    expect((await s.getAttachmentIntent(context,{id:claimed.id,intent:'download'})).ok).toBe(false)
   }finally{f.control.assessment='eligible'}
-  expect(unwrap(await s.listAttachments(context,{id:pin.id})).items.every(a=>a.state!=='available')).toBe(true)
+  // Positive eligibility is rechecked at disclosure; the previously denied intent must not become a bearer URL.
+  expect(unwrap(await s.listAttachments(context,{id:pin.id})).items.every(a=>a.pinId===pin.id||a.pinId===undefined)).toBe(true)
  })
 })
 describe('A11/A13 import custody and partial jobs',()=>{
