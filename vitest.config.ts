@@ -15,7 +15,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['shared/**/*.ts', 'server/**/*.ts', 'app/**/*.{ts,vue}'],
-      thresholds: { statements: 90, lines: 90, functions: 90, branches: 85 },
+      thresholds: { statements: 90, lines: 90, functions: 90, branches: 85,
+        'shared/**': { statements: 90, lines: 90, functions: 90, branches: 85 },
+        'server/**': { statements: 90, lines: 90, functions: 90, branches: 85 },
+        'app/**': { statements: 90, lines: 90, functions: 90, branches: 85 },
+      },
+      exclude: ['**/*.d.ts', '**/generated/**'],
       reporter: ['text', 'json-summary', 'lcov'],
     },
     testTimeout: 15000,
