@@ -49,7 +49,7 @@ Normative architecture and reviewed repository baselines. Follow the current acc
 
 ## Provider contract discovery
 
-Published development contracts retrieved for Authentication, Identity, Authorisation, Clock, Error Normalisation, Configuration, Audit, Message Queue, Storage, UI, Theme Manager and Cryptographic; see CONTRACT.md for compatibility and gaps. Other required provider CONTRACT.md requests returned not found. No source implementation inspected. Resolve provider contracts at their current accepted revision during reconciliation; the existing drafts are not proof of compatibility.
+Published development contracts retrieved for Authentication, Identity, Authorisation, Clock, Error Normalisation, Configuration, Audit, Message Queue, Storage, UI, Theme Manager and Cryptographic; see CONTRACT.md for compatibility and gaps. Other required provider CONTRACT.md requests returned not found. Publisher's published consumer contract was additionally inspected for source-owned publication and delivery boundaries. No source implementation inspected. Resolve provider contracts at their current accepted revision during reconciliation; the existing drafts are not proof of compatibility.
 
 | Provider | Reviewed contract baseline |
 |---|---|

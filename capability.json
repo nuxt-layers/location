@@ -312,12 +312,148 @@
     {
       "port": "pool",
       "optional": false,
-      "purpose": "Scoped PostgreSQL persistence"
+      "purpose": "Scoped pg-compatible PostgreSQL runtime connection"
+    },
+    {
+      "port": "migrationPool",
+      "optional": false,
+      "purpose": "Separately authorised owner migration connection during initialisation"
+    },
+    {
+      "port": "resolveCaller",
+      "optional": false,
+      "purpose": "Trusted shared caller resolution"
+    },
+    {
+      "port": "decide",
+      "optional": false,
+      "purpose": "Current access decision"
+    },
+    {
+      "port": "authentication",
+      "optional": false,
+      "purpose": "Current assertion and assurance"
+    },
+    {
+      "port": "identity",
+      "optional": false,
+      "purpose": "Current standing and scope"
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Qualified UTC time"
+    },
+    {
+      "port": "uuidGenerator",
+      "optional": false,
+      "purpose": "Owner-qualified UUID generation"
+    },
+    {
+      "port": "cryptographic",
+      "optional": false,
+      "purpose": "Approved content digest"
+    },
+    {
+      "port": "errorNormalisation",
+      "optional": false,
+      "purpose": "Safe source error projection"
+    },
+    {
+      "port": "configuration",
+      "optional": false,
+      "purpose": "Source-owned effective settings"
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Accountable evidence custody"
+    },
+    {
+      "port": "logging",
+      "optional": false,
+      "purpose": "Redacted diagnostic intake"
+    },
+    {
+      "port": "messageQueue",
+      "optional": false,
+      "purpose": "Committed event custody"
+    },
+    {
+      "port": "scheduler",
+      "optional": false,
+      "purpose": "Durable occurrence registration and dispatch"
     },
     {
       "port": "storage",
       "optional": false,
-      "purpose": "GIS exchange and enabled annotations through Storage"
+      "purpose": "Scoped private byte operations and reconciliation"
+    },
+    {
+      "port": "fileLibrary",
+      "optional": false,
+      "purpose": "Shared attachment validation"
+    },
+    {
+      "port": "contentSecurity",
+      "optional": false,
+      "purpose": "Current byte assessment and eligibility"
+    },
+    {
+      "port": "policyAuthority",
+      "optional": false,
+      "purpose": "Designated independent policy and applicability evidence"
+    },
+    {
+      "port": "privacy",
+      "optional": true,
+      "purpose": "Applicable disclosure and disposition constraints"
+    },
+    {
+      "port": "legalCompliance",
+      "optional": true,
+      "purpose": "Applicable legal constraints"
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Required procedure evidence"
+    },
+    {
+      "port": "subscription",
+      "optional": true,
+      "purpose": "Applicable commercial entitlement"
+    },
+    {
+      "port": "integrations",
+      "optional": true,
+      "purpose": "Optional geographic providers"
+    },
+    {
+      "port": "caching",
+      "optional": true,
+      "purpose": "Eligible scoped cache"
+    },
+    {
+      "port": "observability",
+      "optional": true,
+      "purpose": "Redacted signals"
+    },
+    {
+      "port": "localisation",
+      "optional": true,
+      "purpose": "Authorised translation"
+    },
+    {
+      "port": "sourceOwners",
+      "optional": true,
+      "purpose": "Current independently owned resource eligibility and viewer intent"
     }
-  ]
+  ],
+  "integration": {
+    "composition": "composeLocation(bindings, options?)",
+    "lifecycle": "initialise and shutdown on the single LocationRuntime",
+    "presentation": "Optional Nuxt and presentation entries require selected UI, Theme Manager and Help contributions; headless remains independent",
+    "dependencyReconciliation": "Location-owned required ports are defined in CONTRACT.md; owner-published compatible contracts required before operational integration"
+  }
 }
