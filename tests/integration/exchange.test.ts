@@ -1,3 +1,4 @@
+import { independentGeoPackage,inspectGeoPackage } from '../fixtures/geopackage.js'
 import { createHash } from 'node:crypto'
 import { afterAll,afterEach,beforeAll,describe,expect,it } from 'vitest'
 import { databaseFixture,unwrap,makePlace,command,dispatch } from '../fixtures/database.js'
@@ -76,6 +77,46 @@ describe('A12 export and live redemption',()=>{
   const bytes=new Uint8Array(await new Response(delivery.body).arrayBuffer())
   expect(bytes.length).toBe(delivery.byteLength)
   if(format==='GeoJSON')expect(JSON.parse(new TextDecoder().decode(bytes)).type).toBe('FeatureCollection')
-  else expect(new TextDecoder().decode(bytes.slice(0,16))).toBe('SQLite format 3\0')
+  else {const metadata=await inspectGeoPackage(bytes);expect(metadata.applicationId).toBe(1196444487);expect(metadata.contents.length).toBeGreaterThan(0);expect(metadata.geometry.length).toBeGreaterThan(0)}
  })
+})
+
+it('A14: imports independently generated standards-based GeoPackage data',async()=>{
+ const bytes=await independentGeoPackage()
+ const admission=unwrap(await s.stageImport(context,{requestId:id(340),format:'GeoPackage',byteLength:bytes.length,checksum:digest(bytes),mapping:{...mapping,externalIdField:'source_key'}})).value
+ expect(admission.stagedReceipt).toBeDefined()
+ f.stageBytes(admission.stagedReceipt!,bytes)
+ const claimed=unwrap(await s.claimImport(context,{...command(341,admission.value),byteReceipt:admission.stagedReceipt!})).value
+ const preview=unwrap(await s.previewImport(context,command(342,claimed))).value
+ expect(preview.valid).toBe(1)
+ expect(preview.invalid).toBe(0)
+ const keys=preview.items.items.filter(i=>i.outcome==='valid').map(i=>i.key)
+ const queued=unwrap(await s.commitImport(context,{...command(343,preview.job),selectedKeys:keys})).value
+ unwrap(await dispatch(f.runtime,queued.id,344))
+ const places=unwrap(await s.listPlaces(context,{namePrefix:'Independent GeoPackage fixture'}))
+ expect(places.items).toHaveLength(1)
+ expect(places.items[0].geometry).toMatchObject({kind:'Point',coordinates:[1,2]})
+})
+it('A13: cancellation prevents execution of an admitted but unstarted export',async()=>{
+ const queued=unwrap(await s.requestExport(context,{requestId:id(350),scope:context.scope,filter:{},format:'GeoJSON',fields:['name'],crs:'EPSG:4326'})).value
+ const cancelled=unwrap(await s.cancelJob(context,command(351,queued))).value
+ expect(cancelled.cancellationRequested||cancelled.state==='cancelled').toBe(true)
+ await dispatch(f.runtime,queued.id,352)
+ const current=unwrap(await s.getJob(context,{id:queued.id}))
+ expect(current.state).toBe('cancelled')
+ expect((await s.downloadExport(context,{id:queued.id})).ok).toBe(false)
+})
+it('A10: positive assessed annotation can be detached without claiming unconfirmed byte deletion',async()=>{
+ const p=unwrap(await s.createPlace(context,makePlace(360))).value
+ const pin=unwrap(await s.createPin(context,{requestId:id(361),placeId:p.id,kind:'annotation',visibility:'private',sensitivity:'private'})).value
+ const payload=new TextEncoder().encode('synthetic annotation')
+ const admission=unwrap(await s.beginAttachment(context,{...command(362,pin),filename:'annotation.txt',mediaType:'text/plain',byteLength:payload.length,checksum:digest(payload)})).value
+ f.stageBytes(admission.stagedReceipt!,payload)
+ const claimed=unwrap(await s.claimAttachment(context,{...command(363,admission.value),byteReceipt:admission.stagedReceipt!})).value
+ expect(claimed.state).toBe('available')
+ const intent=unwrap(await s.getAttachmentIntent(context,{id:claimed.id,intent:'download'}))
+ expect(intent.deliveryRef).toBeDefined()
+ const detached=unwrap(await s.detachAttachment(context,command(364,claimed))).value
+ expect(['detached','deletion-pending','deleted']).toContain(detached.state)
+ expect((await s.redeemDelivery(context,{deliveryRef:intent.deliveryRef!})).ok).toBe(false)
 })

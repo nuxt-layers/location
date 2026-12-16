@@ -131,3 +131,13 @@ describe('A19/A20/A21 projections, receipts and lifecycle',()=>{
   expect((await s.createPlace(context,makePlace(283))).ok).toBe(true)
  })
 })
+
+it('A05: a qualified reinstatement restores active lifecycle in a new revision',async()=>{
+ const p=await create(290)
+ const added=unwrap(await s.addEvidence(context,{...command(291,p),claim:evidence})).value
+ const restricted=unwrap(await s.restrictPlace(context,{...command(292,added.place),reason:'Temporary restriction'})).value
+ const active=unwrap(await s.reinstatePlace(context,{...command(293,restricted),reason:'Current evidence reviewed',evidenceIds:[added.evidence.id]})).value
+ expect(active.id).toBe(p.id)
+ expect(active.lifecycle).toBe('active')
+ expect(active.revision).toBeGreaterThan(restricted.revision)
+})

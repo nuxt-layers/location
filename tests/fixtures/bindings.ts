@@ -6,6 +6,8 @@ export const scope: ScopeRef={installationId:id(1),kind:'group',tenantId:id(2),g
 export const otherScope: ScopeRef={installationId:id(1),kind:'group',tenantId:id(4),groupId:id(5)}
 export const caller: Caller={tenantId:id(2),subjectId:id(6),assurance:{fixture:true}}
 export const context: TrustedContext={caller,scope,correlationId:'location-test',purpose:'verification'}
+export const otherContext:TrustedContext={...context,scope:otherScope,caller:{tenantId:id(4),subjectId:id(8),assurance:{fixture:true}}}
+export const anonymousContext:TrustedContext={...context,caller:{tenantId:null,subjectId:null,assurance:{fixture:true,anonymous:true}},purpose:'public lookup'}
 export const taskContext:TrustedContext={...context,caller:{tenantId:caller.tenantId,subjectId:id(7),assurance:{fixture:true,service:true}},purpose:'authorised maintenance'}
 const ok=<T>(value:T):ProviderResult<T>=>({state:'ok',value})
 const unavailable={state:'unavailable',retryable:true} as const
@@ -21,7 +23,7 @@ export const settings:LocationSettings={
 export function fixture(pool:LocationBindings['pool'],migrationPool:LocationBindings['migrationPool'], seed=10000){
  let sequence=seed
  const effectiveSettings={...settings,allowedCrs:[...settings.allowedCrs]}
- const control={now:'2026-01-01T00:00:00.000Z',allowed:true,standing:true,auditAvailable:true,queueAvailable:true,clockAvailable:true,sourceEligible:true,assessment:'eligible' as 'pending'|'eligible'|'ineligible',procedureRequired:false,phishingResistant:true,occurrenceVerified:true,policyAvailable:true,storageAvailable:true,assuranceAgeMs:0,requiredPriorAudit:false,procedureVerified:false,hold:false}
+ const control={now:'2026-01-01T00:00:00.000Z',allowed:true,standing:true,auditAvailable:true,queueAvailable:true,clockAvailable:true,sourceEligible:true,assessment:'eligible' as 'pending'|'eligible'|'ineligible',procedureRequired:false,phishingResistant:true,occurrenceVerified:true,policyAvailable:true,storageAvailable:true,assuranceAgeMs:0,requiredPriorAudit:false,procedureVerified:false,hold:false,crossScopeAllowed:false}
  const events:LocationEvent[]=[], audits:AccountabilityFact[]=[], tasks:TaskRegistration[]=[]
  const validUntil=()=>new Date(Date.parse(control.now)+3600000).toISOString()
  const evidence=(r:AuthorityRequest):EvidenceBinding=>({reference:'fixture-evidence',actor:r.context.caller.subjectId,scope:r.context.scope,action:r.action,record:r.resource.id&&r.resource.revision?{id:r.resource.id,revision:r.resource.revision}:undefined,inputDigest:r.inputDigest,issuedAt:control.now,validUntil:validUntil(),authorityVersion:'fixture-1'})
@@ -29,8 +31,8 @@ export function fixture(pool:LocationBindings['pool'],migrationPool:LocationBind
  const upload=(ref:string):Intent=>({kind:'upload',url:'https://fixture.invalid/'+ref,method:'PUT',expiresAt:validUntil()})
  const bindings:LocationBindings={
   pool,migrationPool,resolveCaller:async()=>caller,
-  authentication:{verify:async(c)=>ok({caller:c,kind:c.subjectId===taskContext.caller.subjectId?'service':'person',assurance:{authenticatedAt:new Date(Date.parse(control.now)-control.assuranceAgeMs).toISOString(),phishingResistant:control.phishingResistant},validUntil:validUntil(),assertionRef:'fixture-assertion'})},
-  identity:{standing:async(c,s)=>ok({active:control.standing&&c.tenantId===('tenantId' in s?s.tenantId:null),scope:s,validUntil:validUntil()})},
+  authentication:{verify:async(c)=>ok({caller:c,kind:c.subjectId===null?'anonymous':c.subjectId===taskContext.caller.subjectId?'service':'person',assurance:{authenticatedAt:new Date(Date.parse(control.now)-control.assuranceAgeMs).toISOString(),phishingResistant:control.phishingResistant},validUntil:validUntil(),assertionRef:'fixture-assertion'})},
+  identity:{standing:async(c,s)=>ok({active:control.standing&&(c.subjectId===null||c.tenantId===('tenantId' in s?s.tenantId:null)||control.crossScopeAllowed),scope:s,validUntil:validUntil()})},
   decide:async()=>ok({allowed:control.allowed,validUntil:validUntil()}),
   clock:{now:()=>control.now,qualify:async()=>control.clockAvailable?ok({instant:control.now,validUntil:validUntil(),uncertaintyMs:0}):unavailable},
   uuidGenerator:{generate:async()=>ok(id(++sequence))},
