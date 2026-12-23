@@ -49,7 +49,7 @@ Normative architecture and reviewed repository baselines. Follow the current acc
 
 ## Provider contract discovery
 
-Published development contracts retrieved for Authentication, Identity, Authorisation, Clock, Error Normalisation, Configuration, Audit, Message Queue, Storage, UI, Theme Manager and Cryptographic; see CONTRACT.md for compatibility and gaps. Other required provider CONTRACT.md requests returned not found. Publisher's published consumer contract was additionally inspected for source-owned publication and delivery boundaries. No source implementation inspected. Resolve provider contracts at their current accepted revision during reconciliation; the existing drafts are not proof of compatibility.
+Published development contracts retrieved for Authentication, Identity, Authorisation, Clock, Error Normalisation, Configuration, Audit, Message Queue, Storage, UI, Theme Manager, Cryptographic and File Library (target); see CONTRACT.md for compatibility and gaps. Other required provider CONTRACT.md requests returned not found. Publisher's published consumer contract was additionally inspected for source-owned publication and delivery boundaries. No source implementation inspected. Resolve provider contracts at their current accepted revision during reconciliation; the existing drafts are not proof of compatibility.
 
 | Provider | Reviewed contract baseline |
 |---|---|
@@ -65,6 +65,7 @@ Published development contracts retrieved for Authentication, Identity, Authoris
 | ui | [CONTRACT.md](https://github.com/nuxt-layers/ui/blob/026bf19005e86bcf1496d7839c16570713aee17c/CONTRACT.md) — `026bf19005e86bcf1496d7839c16570713aee17c` |
 | theme-manager | [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/0decbacb1c8566ab4e1f9d0b784a27bf4c47115e/CONTRACT.md) — `0decbacb1c8566ab4e1f9d0b784a27bf4c47115e` |
 | cryptographic | [CONTRACT.md](https://github.com/nuxt-layers/cryptographic/blob/01a00641cb3e17c08b90f58c106798f1aeb885b0cd417119fb303675f433a495/CONTRACT.md) — `01a00641cb3e17c08b90f58c106798f1aeb885b0cd417119fb303675f433a495` |
+| file-library | [CONTRACT.md](https://github.com/nuxt-layers/file-library/blob/d9c296eaec4e473739a33c61ac5b7806e694566f/CONTRACT.md) — `d9c296eaec4e473739a33c61ac5b7806e694566f` |
 
 | publisher | [CONTRACT.md](https://github.com/nuxt-layers/publisher/blob/3f4c60a256a6bea9ba9836e58138efbbc69097af/CONTRACT.md) — `3f4c60a256a6bea9ba9836e58138efbbc69097af` |
 

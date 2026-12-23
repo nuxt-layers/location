@@ -161,13 +161,12 @@
     },
     {
       "capability": "FileLibrary",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "attachment-validation"
       ],
-      "purpose": "Shared attachment validation",
-      "contractStatus": "unpublished"
+      "purpose": "Shared attachment validation"
     },
     {
       "capability": "ContentSecurity",
@@ -389,11 +388,6 @@
       "port": "storage",
       "optional": false,
       "purpose": "Scoped private byte operations and reconciliation"
-    },
-    {
-      "port": "fileLibrary",
-      "optional": false,
-      "purpose": "Shared attachment validation"
     },
     {
       "port": "contentSecurity",
