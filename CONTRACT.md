@@ -17,7 +17,7 @@ It does not own personal residential or contact addresses (Profile), customer/su
 
 ## Install
 
-After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/geography` exports the same browser-safe pure geography and device functions and their types without loading any server module; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports.
+After implementation acceptance, declare `"@nuxt-layers/location": "github:nuxt-layers/location#master"` with the selected compatible development resolution recorded in the host lockfile. Candidate review uses the exact candidate revision. Target ESM compiled JavaScript and declarations: package root exports the typed service, models, pure geography functions, settings, event and error definitions, and composition operation; `@nuxt-layers/location/geography` exports the same browser-safe pure geography and device functions and their types without loading any server module; `@nuxt-layers/location/nuxt` is the optional Nuxt layer; `@nuxt-layers/location/presentation` exports optional Vue components and their prop/event types. No Nuxt, Vue or Nitro requirement for the Node 26 core; pure geography and device helpers support browser bundlers. Server operations and provider credentials are server-only. Optional Nuxt peer family: Nuxt 4, Vue 3; exact supported versions established by accepted package compatibility. No deep imports, private SQL or provider SDK imports. The package depends on `@nuxt-layers/file-library` contract 1 (see §5.3); the host neither passes nor configures it.
 
 One target composition entry: `composeLocation(bindings, options?)` returns the service, lifecycle and declarative contributions. A host supplies its already composed scoped shared providers once; Location owns routes, tasks, data and adapters. Illustrative independent consumer (target exports; the host supplies a conforming binding set):
 
@@ -115,7 +115,7 @@ The following identifiers are required provider contracts, not invented exports.
 | MessageQueue | Unresolved (no compatible contract version published) | Required | message-handoff |
 | Scheduler | Unresolved (no compatible version published) | Required | schedule-registration, occurrence-dispatch |
 | Storage | Unresolved (no compatible version published) | Required | staged-transfer, file-delivery, file-deletion, operation-status, file-placement, byte-integrity |
-| FileLibrary | Unresolved (no compatible version published) | Required | attachment-validation |
+| FileLibrary | 1 (target) | Required package dependency; no port | attachment-validation |
 | ContentSecurity | Unresolved (no compatible version published) | Required | assessment-request, eligibility |
 | Privacy | Unresolved (no compatible version published) | Conditional/optional | disclosure-constraint, retention-coordination |
 | LegalCompliance | Unresolved (no compatible version published) | Conditional/optional | qualified-constraint |
@@ -265,10 +265,6 @@ interface StoragePort {
   remove(context:ProviderContext,input:{reference:string;operationId:UUID}):ProviderCall<ByteOperation>
   operationStatus(context:ProviderContext,operationId:UUID):ProviderCall<ByteOperation>
 }
-interface FileLibraryPort {
-  validateAttachment(context:ProviderContext,reference:ByteRef):
-    ProviderCall<{valid:boolean;validationRef:string;validUntil:Instant}>
-}
 interface ContentSecurityPort {
   assess(context:ProviderContext,reference:ByteRef,requestId:UUID):
     ProviderCall<{assessmentRef:string;state:'pending'|'eligible'|'ineligible'}>
@@ -324,7 +320,7 @@ interface LocationBindings {
   uuidGenerator:UUIDPort; cryptographic:DigestPort; errorNormalisation:ErrorPort
   configuration:ConfigurationPort; audit:AuditPort; logging:LoggingPort
   messageQueue:MessagePort; scheduler:SchedulerPort
-  storage:StoragePort; fileLibrary:FileLibraryPort; contentSecurity:ContentSecurityPort
+  storage:StoragePort; contentSecurity:ContentSecurityPort
   policyAuthority:PolicyPort
   privacy?:PrivacyPort; legalCompliance?:LegalCompliancePort; workflow?:WorkflowPort
   subscription?:SubscriptionPort; integrations?:IntegrationsPort
@@ -383,7 +379,7 @@ This mapping is a design-level reconciliation against the published provider con
 | Message Queue | Published composeMessageQueue handoff, source-owned claim/checkpoint; use exact committed claim identity and custody; unknown custody leaves outbox pending. Adapter must honour transport schema/classification and size limits. |
 | Scheduler | Location supplies named tasks and trusted handler; Scheduler owns registration, occurrences and execution custody. Required registration/enqueue/verification semantics defined above. No direct Temporal API or local substitute. |
 | Storage | Published storageFor, signUpload, claim/head, get, put, remove; Location mediates read redemption. Unconfirmed effects require immutable-operation status and scoped object allocation compatibility; missing guarantees refuse only affected paths. Owner reconciliation remains required. |
-| File Library / Content Security | Validate staged attachment references and positive current assessment bound to exact bytes; pending, unknown or mismatch cannot be made available. No direct scan or private storage access. |
+| File Library / Content Security | File Library validates attachment values as §5.3 states. Content Security supplies a positive current assessment bound to exact bytes; pending, unknown or mismatch cannot be made available. No direct scan or private storage access. |
 | Policy / Privacy / Legal Compliance / Workflow / Subscription | Location supplies scoped facts and consumes independently verified decisions, limits and completion evidence with explicit non-applicability, as defined above. No local replacement authority or implied entitlement. |
 | Integrations | Provider-neutral geocode, reverse lookup and map source requirements; candidates retain attribution/precision/rights. Optional provider absence leaves native operation. |
 | Caching / Observability / Localisation | Eligible cache only, redacted bounded signals and authorised translation with provenance; no reverse dependency or reliance on optional services for native truth. |
@@ -651,7 +647,7 @@ In the following models fields are singular and required unless marked ? (zero o
 | Share | RecordMeta; placeId; audience: public or IAM-resolved target group; allowedPrecisionMetres?: positive number; permittedFields*: allowlisted names; expiresAt?; state: active or revoked; effectiveFrom. Public does not require target group; no implicit onward sharing. Only one active grant per place/audience. Shares are disclosure ceilings, never IAM grants. |
 | Pin | RecordMeta; placeId?; geometry?; exactly one placement, optionally pinned place revision; kind: place, photo, video, album, publication, document, file, annotation; source?: ResourceRef; title?: plain text; description?: plain text; visibility, sensitivity; state: active, hidden, detached; checkedAt?: instant; sourceEligibility: unknown, eligible, ineligible (derived). Source required for externally owned content; annotation may be local. |
 | ResourceRef | sourceCapability: registered artefact ID; resourceType: registered type; resourceId: opaque source-issued ID; revision?: source version. Never object keys, credentials or signed URLs. |
-| Attachment | RecordMeta; pinId; storageRef?: opaque byte receipt; filename, mediaType, byteLength, checksum; state: pending, quarantined, available, failed, detached, deletion-pending, deleted; expiresAt?; assessmentRef?; retention/hold reference?. Owned only for Location annotations; bytes and scanning remain with providers. |
+| Attachment | RecordMeta; pinId; storageRef?: opaque byte receipt; filename, mediaType, byteLength, checksum; rulesRevision: revision of the attachment rules in force at admission; state: pending, quarantined, available, failed, detached, deletion-pending, deleted; expiresAt?; assessmentRef?; retention/hold reference?. Owned only for Location annotations; bytes and scanning remain with providers. |
 | ExchangeJob | RecordMeta; kind: import or export; state: staged, validated, queued, running, completed, partial, failed, cancelled, expired; format: GeoJSON or GeoPackage; immutable source manifest/digest, mapping, CRS, licence, options, requested scope, count totals, cursor, item results*, outputRef?, deadline, expiry, cancellation flag. Each item has source key/index, outcome, optional committed place/revision, safe error and retryability. No persistent unbounded raw payload. |
 | CommandReceipt / Outbox | ScopeRef; actor or service, operation, requestId, canonical input digest, result reference or safe outcome, recordedAt, expiresAt; outbox eventId, aggregateId, aggregateRevision, eventType, schemaVersion, occurredAt, correlationId, minimal payload, delivery state and attempts. Immutable committed facts; delivery state is operational. |
 | DeviceFix (transient) | longitude, latitude; horizontalMetres; observedAt; altitudeMetres?; heading? (degrees in [0,360), reference true/magnetic/grid, quality, observedAt); host permission outcome. No stored history. |
@@ -927,6 +923,29 @@ Every operation in LocationService, including GIS exchange, explicit share, rece
 Initialise by validating contracts, effective settings, scoped schema compatibility, provider readiness, Clock and mandatory access/evidence paths; apply owner migrations under authorised lifecycle; advertise readiness by mode. Optional provider failure is degraded, not a global outage. Required database failure refuses authoritative reads and writes; no fake data. Recover leases, reconcile uncertain commits/outbox, expired grants/jobs and source eligibility before claiming readiness of affected work. Graceful shutdown stops admission, completes or checkpoints bounded attempts, releases leases and preserves committed records. Monitor backlog and enforce §5.1 ceilings. Independent operational status distinguishes ready, degraded, unavailable and maintenance; operators may retry/reconcile scoped failed tasks but not bypass IAM or source constraints.
 
 Use installation backup/restore and recovery contract; Location owns schema/version checks, integrity verification, outbox reconciliation, disposition reapplication and projection rebuild. Default recovery objectives RPO ≤24 hours and RTO ≤4 hours at reference volume, subject to stricter installation obligations; verify recovered records, revisions, redirects and holds, reconcile downstream owner state, never claim independent owners atomically restored. Backups protected by installation policies; do not restore erased data into active service. Maintenance and upgrades retain compatible contracts, version events/HTTP and public fields, tolerate additive fields and reject unsupported major versions explicitly; no silent semantic changes. Migrations preserve IDs, revision/provenance, scope, hold, disclosure and idempotency, with controlled recovery. Host selects compatible accepted revisions; no automatic provider upgrades. Public contract describes supported versions, deprecation and migration. Native core independently usable without Nuxt; optional adapter supplies routes, presentation, help/messages and declared contributions. Entire artefact-specific host composition within ADR-0012's 50-line ceiling; one documented composition entry, independently supplied contract-conformant test doubles, no host-owned reusable logic. Infrastructure acceptance uses relevant provisioned database, Storage and Scheduler/Temporal resources via their contracts; no direct Temporal dependency or new GIS infrastructure.
+
+### §5.3 — Attachment validation
+
+File Library is a stateless library, so Location depends on its published package, `@nuxt-layers/file-library` contract 1, and calls its functions directly (ADR-0001). It is not a host-selected provider: Location declares no File Library port and composition passes none. File Library issues no validation reference or expiry, and Location does not require or invent one. A current result comes from revalidation at commitment together with current Content Security eligibility.
+
+Location owns the effective rules: the approved media types and their suffixes, each bounded by maxAttachmentBytes, under an opaque revision that changes whenever any rule changes. Location records that revision on the attachment and retains the rules for it while an attachment still needs them. A rule requires a detected type only if a selected provider's published contract supplies independent format evidence. The approved media types and suffixes are not yet specified: until they are approved and recorded, beginAttachment refuses every upload.
+
+| Location value | File Library value |
+|---|---|
+| request identity of beginAttachment | operationId, retained for the claim |
+| owner `location`, resource type `pin`, pin ID | parent: owner, resourceType, resourceId |
+| ScopeRef of kind group | scope of kind `tenant` with tenantId and groupId |
+| ScopeRef of kind platform | scope of kind `installation` with installationId |
+| filename, mediaType, byteLength, checksum | name, contentType, size, sha256 |
+| rulesRevision | policyRevision of the intent and revision of the rules |
+
+| Step | Location behaviour |
+|---|---|
+| beginAttachment | Call `validateUploadIntent` with the current rules before reserving or staging anything; keep the canonical metadata it returns. |
+| claimAttachment | Build a transfer observation from Storage's confirmed result and call `revalidateVerifiedUpload` with the rules retained for rulesRevision and the current rules. A confirmed claim is `verified`, with size, digest and content type taken from the stored bytes' receipt, never from the request. |
+| Pending or unconfirmed transfer | Observe `pending`, `uncertain` or `failed` and check it with `validateTransferObservation`; none of these makes a file available. |
+
+A File Library failure refuses the step with ATTACHMENT_INVALID and makes no file available; an internal failure is a safe failure, never success. A valid result is not a scan, permission or acceptance: Location still applies current authority, quota and Content Security eligibility before an attachment becomes available.
 
 ## You will hit this
 

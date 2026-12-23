@@ -53,7 +53,6 @@ export function fixture(pool:LocationBindings['pool'],migrationPool:LocationBind
     remove:async(_c,i)=>{bytes.delete(i.reference);staged.delete(i.reference);const operation={operationId:i.operationId,state:'committed'} as const;operations.set(i.operationId,operation);return ok(operation)},
     operationStatus:async(_c,operationId)=>ok(operations.get(operationId)??{operationId,state:'unknown'})
   },
-  fileLibrary:{validateAttachment:async()=>ok({valid:true,validationRef:'validation-fixture',validUntil:validUntil()})},
   contentSecurity:{assess:async()=>ok({assessmentRef:'assessment-fixture',state:control.assessment}),eligibility:async()=>ok({state:control.assessment,validUntil:validUntil()})},
   policyAuthority:{evaluate:async(r)=>control.policyAvailable?ok({kind:'allow',hold:control.hold,evidence:evidence(r),procedure:control.procedureRequired?{kind:'required',procedureId:'fixture-procedure',version:'1'}:{kind:'none'}}):unavailable,verifyEvidence:async()=>ok({verified:true,validUntil:validUntil()})},
   workflow:{verifyCompletion:async(r,procedure)=>ok({evidence:evidence(r),procedureId:procedure.id,procedureVersion:procedure.version,outcome:control.procedureVerified?'completed':'not-completed',replayId:'fixture-completion'})},
