@@ -48,7 +48,7 @@
     },
     {
       "capability": "Identity",
-      "contractVersion": "1",
+      "contractVersion": "2",
       "optional": false,
       "interfaces": [
         "standing-query"
@@ -57,7 +57,7 @@
     },
     {
       "capability": "Authorisation",
-      "contractVersion": "4",
+      "contractVersion": "5",
       "optional": false,
       "interfaces": [
         "access-decision"
@@ -75,27 +75,25 @@
     },
     {
       "capability": "UUIDGenerator",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "generate-uuid"
       ],
-      "purpose": "Owned identifiers",
-      "contractStatus": "unpublished"
+      "purpose": "Owned identifiers"
     },
     {
       "capability": "ErrorNormalisation",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "normalise-error"
       ],
-      "purpose": "Safe error projection",
-      "contractStatus": "unpublished"
+      "purpose": "Safe error projection"
     },
     {
       "capability": "Configuration",
-      "contractVersion": "1",
+      "contractVersion": "2",
       "optional": false,
       "interfaces": [
         "effective-settings",
@@ -105,48 +103,44 @@
     },
     {
       "capability": "Audit",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "evidence-intake"
       ],
-      "purpose": "Accountable evidence",
-      "contractStatus": "unpublished"
+      "purpose": "Accountable evidence"
     },
     {
       "capability": "Logging",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "diagnostic-intake"
       ],
-      "purpose": "Diagnostics",
-      "contractStatus": "unpublished"
+      "purpose": "Diagnostics"
     },
     {
       "capability": "MessageQueue",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "message-handoff"
       ],
-      "purpose": "Durable event transport",
-      "contractStatus": "unpublished"
+      "purpose": "Durable event transport"
     },
     {
       "capability": "Scheduler",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": false,
       "interfaces": [
         "schedule-registration",
         "occurrence-dispatch"
       ],
-      "purpose": "Durable jobs and maintenance",
-      "contractStatus": "unpublished"
+      "purpose": "Durable jobs and maintenance"
     },
     {
       "capability": "Storage",
-      "contractVersion": null,
+      "contractVersion": "2",
       "optional": false,
       "interfaces": [
         "staged-transfer",
@@ -156,8 +150,7 @@
         "file-placement",
         "byte-integrity"
       ],
-      "purpose": "GIS and attachment staging",
-      "contractStatus": "unpublished"
+      "purpose": "GIS and attachment staging"
     },
     {
       "capability": "FileLibrary",
@@ -181,24 +174,22 @@
     },
     {
       "capability": "Privacy",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "disclosure-constraint",
         "retention-coordination"
       ],
-      "purpose": "Applicable disclosure constraints",
-      "contractStatus": "unpublished"
+      "purpose": "Applicable disclosure constraints"
     },
     {
       "capability": "LegalCompliance",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "qualified-constraint"
       ],
-      "purpose": "Applicable legal constraints",
-      "contractStatus": "unpublished"
+      "purpose": "Applicable legal constraints"
     },
     {
       "capability": "Workflow",
@@ -222,35 +213,32 @@
     },
     {
       "capability": "Caching",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "cache-read",
         "cache-write",
         "cache-invalidation"
       ],
-      "purpose": "Eligible query acceleration",
-      "contractStatus": "unpublished"
+      "purpose": "Eligible query acceleration"
     },
     {
       "capability": "Observability",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "signal-intake"
       ],
-      "purpose": "Selected telemetry",
-      "contractStatus": "unpublished"
+      "purpose": "Selected telemetry"
     },
     {
       "capability": "Localisation",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "translation-handoff"
       ],
-      "purpose": "Selected content translation",
-      "contractStatus": "unpublished"
+      "purpose": "Selected content translation"
     },
     {
       "capability": "UI",
@@ -264,23 +252,21 @@
     },
     {
       "capability": "ThemeManager",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "effective-theme"
       ],
-      "purpose": "Enabled presentation",
-      "contractStatus": "unpublished"
+      "purpose": "Enabled presentation"
     },
     {
       "capability": "Help",
-      "contractVersion": null,
+      "contractVersion": "1",
       "optional": true,
       "interfaces": [
         "contextual-help"
       ],
-      "purpose": "Enabled presentation",
-      "contractStatus": "unpublished"
+      "purpose": "Enabled presentation"
     },
     {
       "capability": "Cryptographic",
