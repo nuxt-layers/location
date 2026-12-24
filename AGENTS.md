@@ -6,4 +6,20 @@ Work within the authorised scope; preserve unrelated work and report evidence, l
 
 ## Repository-specific requirements
 
-Location owns place records, geometry, evidence, scope and disclosure, pins, exchange and native geography, not routing, tracking, physical rights, source content or provider infrastructure. Maintain an independent TypeScript core with optional Nuxt presentation; enforce native security on every surface. Implement against the target contract and approved design; use the Location-owned required port contracts and reconcile unavailable foreign contracts with their owners rather than inventing exports. Keep reusable native-provider adapters in Location; host composition only supplies selected providers and scoped resources. Use scoped PostgreSQL and Storage/Scheduler contracts. Prepare evidence for LAC-01–12, independent consumer, visual and real-provider acceptance; do not run tests or builds without authorisation.
+### Purpose and boundaries
+
+Location is the platform capability for scoped places and geography. It owns place records, geometry, evidence and verification, sharing and disclosure of its records, pins, annotation attachments, exchange jobs and native geography. It does not own people's addresses, routing, tracking, physical rights or safety, source content, file bytes or provider infrastructure.
+
+### Implementation responsibilities
+
+- `CONTRACT.md` is the authoritative public contract and a target: nothing is implemented. A change to public behaviour updates `CONTRACT.md`, `capability.json`, `CHANGELOG.md` and, where resources change, `infrastructure-requirements.json` in the same pull request.
+- Keep the TypeScript core independent of Nuxt; HTTP and presentation are optional adapters over the same service and security (CONTRACT.md §Install).
+- Implement the Location-owned port types as written and map them to provider contracts as CONTRACT.md §"Provider mapping and acceptance conditions" states. Do not invent provider exports; raise a gap with the owning repository.
+- Public permission names and setting names are stable; register them under the mapped Authorisation and Configuration names in CONTRACT.md §4 and §5.1.
+- Keep provider adapters in Location; a host only supplies selected providers and scoped resources.
+- Own the schema and migrations in scoped PostgreSQL; reach file bytes only through Storage and tasks only through Scheduler.
+- Enforce access, scope, disclosure and precision on every surface; unknown outcomes stay unknown.
+
+### Verification
+
+Derive tests from the design and `CONTRACT.md`, keeping [docs/TEST-SPECIFICATION.md](docs/TEST-SPECIFICATION.md) current. Acceptance is LAC-01 to LAC-12, including an independent consumer, visual review and real providers. `package.json` scripts are the local commands; they need the implementation, and database tests need a disposable PostgreSQL. Do not run them without authorisation. Toolchain values come from the Development Tools catalogue; never edit them by hand.
